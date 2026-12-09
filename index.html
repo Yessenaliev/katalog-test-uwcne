@@ -112,11 +112,33 @@
   #arGo{position:absolute;left:50%;bottom:14px;transform:translateX(-50%)}
   #err{position:fixed;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#0d1118}
   #err[hidden]{display:none}
-  @media (max-width:640px){.nav{width:46px;height:46px;margin-top:-23px;font-size:26px}.btn{padding:9px 12px;font-size:14px}.btn.wa{font-size:15px;flex-basis:100%;max-width:none}#acts{gap:6px}#bottom{gap:7px;padding-top:36px}.chip{padding:7px 12px;font-size:14px}}
+  #bMore{display:none;font-size:20px;line-height:1;padding:7px 16px}
+  @media (max-width:640px){
+    .nav{width:42px;height:42px;margin-top:-21px;font-size:24px}
+    .btn{padding:9px 12px;font-size:14px}
+    #acts{gap:6px;flex-wrap:wrap}
+    
+    #bMore{display:inline-flex;order:3;justify-content:center}
+    #bNight{order:2}
+    .btn.wa{order:1;font-size:15px;flex:1 1 0;min-width:0;max-width:none;justify-content:center}
+    #acts .sec{order:5}
+    #acts:not(.open) > .sec{display:none}
+    #acts.open .btn.wa{flex-basis:100%}
+    #chipcap{display:none}
+    #bottom{gap:6px;padding-top:26px}
+    #kits{margin-bottom:0}
+    .kit{padding:5px 10px;font-size:12.5px}
+    .chip{padding:6px 11px;font-size:13px}
+    #top{gap:5px;padding-bottom:18px}
+    #title h1{font-size:16px}
+    #title p{font-size:12.5px;margin-top:1px}
+    #tabs button{padding:6px 12px;font-size:14px}
+    #hint{font-size:12px;padding:5px 12px;border-radius:14px;max-width:80vw}
+  }
   @media (prefers-reduced-motion:reduce){#hint{transition:none}}
 </style>
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('err').hidden = false; document.getElementById('err').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
-<script src="config.js?v=1796835150" charset="utf-8"></script>
+<script src="config.js?v=1796835769" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
@@ -144,17 +166,18 @@
 <footer id="bottom">
   <div id="chipsbox"><div id="kits" hidden role="group" aria-label="Готовые комплектации"></div><div class="cap" id="chipcap"></div><div id="chips" role="group" aria-label="Что внутри"></div></div>
   <div id="acts">
-    <button class="btn" id="bAr" hidden>Посмотреть на улице (AR)</button>
-    <button class="btn" id="bInfo">О модели</button>
-    <button class="btn" id="bAll">Все остановки</button>
-    <button class="btn" id="bRoof" aria-pressed="false">Без крыши</button>
+    <button class="btn sec" id="bAr" hidden>Посмотреть на улице (AR)</button>
+    <button class="btn sec" id="bInfo">О модели</button>
+    <button class="btn sec" id="bAll">Все остановки</button>
+    <button class="btn sec" id="bRoof" aria-pressed="false">Без крыши</button>
     <button class="btn" id="bNight" aria-pressed="false">Вечер</button>
-    <button class="btn" id="bPhoto" hidden>Фото построенной</button>
-    <button class="btn" id="bSoc" hidden>Что это даёт городу</button>
-    <a class="btn" id="aCtor" href="konstruktor.html">Цвета и материалы</a>
-    <a class="btn" id="aCall" href="#">Позвонить</a>
+    <button class="btn sec" id="bPhoto" hidden>Фото построенной</button>
+    <button class="btn sec" id="bSoc" hidden>Что это даёт городу</button>
+    <a class="btn sec" id="aCtor" href="konstruktor.html">Цвета и материалы</a>
+    <a class="btn sec" id="aCall" href="#">Позвонить</a>
     <button class="btn wa" id="bWa">Заявка в WhatsApp</button>
-    <span id="lang" role="group" aria-label="Язык" style="display:inline-flex;gap:6px"><button class="btn" data-lang="ru">Рус</button><button class="btn" data-lang="kk">Қаз</button></span>
+    <button class="btn" id="bMore" aria-expanded="false" aria-label="Ещё">⋯</button>
+    <span id="lang" class="sec" role="group" aria-label="Язык" style="display:inline-flex;gap:6px"><button class="btn" data-lang="ru">Рус</button><button class="btn" data-lang="kk">Қаз</button></span>
   </div>
 </footer>
 
@@ -701,6 +724,8 @@ $('bWa').onclick = () => {
 $('aCall').href = SITE.phone ? 'tel:' + SITE.phone.replace(/[^+\d]/g, '') : '#'; $('aCall').hidden = !SITE.phone;
 for (const [id, text] of [['bRoof', 'Без крыши'], ['aCall', 'Позвонить'], ['bWa', 'Заявка в WhatsApp'], ['galX', 'Закрыть'], ['bNight', 'Вечер']]) $(id).textContent = T(text);
 $('aCtor').textContent = T('Цвета и материалы');
+$('bMore').setAttribute('aria-label', T('Ещё'));
+$('bMore').onclick = () => { const o = $('acts').classList.toggle('open'); $('bMore').setAttribute('aria-expanded', o); fitCamera(); };
 $('hint').textContent = T('Тяните модель: она вращается. Тяните по краям или нажимайте стрелки: листать.');
 $('prev').setAttribute('aria-label', T('Предыдущая')); $('next').setAttribute('aria-label', T('Следующая'));
 
