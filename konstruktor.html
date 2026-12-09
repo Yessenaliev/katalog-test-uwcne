@@ -192,6 +192,7 @@ details.sec[open] summary::after{content:"▾"}
 details.sec>div{padding-bottom:8px}
 details.sec h3:first-child{margin-top:2px}
 button.reset{background:none;border:0;color:var(--accent);text-decoration:underline;padding:2px 4px;font-size:12px}
+#backKar{position:absolute;left:8px;top:54px;z-index:3;padding:9px 14px;font-size:14px;font-weight:700;border-radius:10px;background:#ffa22b;color:#1b1206;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 #lang{position:absolute;top:8px;right:8px;display:inline-flex;gap:3px;z-index:2}
 #lang button{padding:5px 9px;font-size:12px;border-radius:8px;background:rgba(20,28,38,.9)}
 #note{left:8px;right:auto;transform:none;text-align:left;max-width:calc(100% - 120px)}
@@ -290,10 +291,9 @@ a.btn.quiet{background:none;border-color:transparent;color:var(--muted);text-dec
   #kp .small{font-size:11px;color:#444;margin-top:6px}
   @page{size:A4;margin:12mm}
 }
-#lang{display:none!important}
 </style>
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('load').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
-<script src="config.js?v=1796830752" charset="utf-8"></script>
+<script src="config.js?v=1796832998" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
@@ -324,6 +324,7 @@ a.btn.quiet{background:none;border-color:transparent;color:var(--muted);text-dec
   </nav>
 
   <main id="stage">
+    <a id="backKar" href="index.html">‹ Назад к карусели</a>
     <span id="lang" role="group" aria-label="Язык"><button data-lang="ru">Рус</button><button data-lang="kk">Қаз</button></span>
     <div id="load">Загружаю 3D…</div>
     <canvas id="mark"></canvas>
@@ -633,7 +634,7 @@ const link = () => `${location.origin}${location.pathname}${langQuery()}#m=${mod
 
 const keysIn = () => keysOf();
 const isStd = k => (STD[model.id] || []).includes(k);
-function paintTotal() { history.replaceState(null, '', `${location.pathname}${location.search}#m=${model.id}&v=${encode(chosen)}&s=${encodeStyle()}`); const k = document.getElementById('toKar'); if (k) k.href = 'index.html' + langQuery() + '#m=' + model.id + '&v=' + encode(chosen); }
+function paintTotal() { history.replaceState(null, '', `${location.pathname}${location.search}#m=${model.id}&v=${encode(chosen)}&s=${encodeStyle()}`); for (const id of ['toKar', 'backKar']) { const k = document.getElementById(id); if (k) k.href = 'index.html' + langQuery() + '#m=' + model.id + '&v=' + encode(chosen); } }
 
 function row(type, key, text, checked, onchange, tag) {
   const l = document.createElement('label'); l.className = 'row';
