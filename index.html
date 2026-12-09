@@ -116,7 +116,7 @@
   @media (prefers-reduced-motion:reduce){#hint{transition:none}}
 </style>
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('err').hidden = false; document.getElementById('err').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
-<script src="config.js?v=1796802230" charset="utf-8"></script>
+<script src="config.js?v=1796803128" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
@@ -594,7 +594,9 @@ async function openAr() {
     arUrl = URL.createObjectURL(new Blob([buf], {type:'model/gltf-binary'}));
     $('mv').src = arUrl; $('mv').alt = T(m.name);
     $('arMsg').textContent = '';
-    $('arNote').textContent = T('Нажмите «Поставить на улицу» и наведите камеру на пол или землю. Остановка встанет в натуральную величину. Пробная функция: нужен телефон с поддержкой AR.');
+    const si = sizeInfo(m, it.data.h);
+    $('arNote').textContent = T('Размер в AR натуральный: ') + (si.short ? si.short + (si.height ? ', ' + T('высота') + ' ' + si.height : '') : trSize(m.size)) + '. ' +
+      T('Как ставить: выйдите на улицу, наведите камеру на землю в 3–5 метрах перед собой и 5 секунд плавно водите телефоном, пока на земле не появятся точки или сетка. Потом нажмите «Поставить на улицу». Из окна на далёкую землю телефон плохо определяет расстояние: модель получается маленькой и «висит» в воздухе. Пробная функция.');
   } catch (e) { console.error(e); $('arMsg').textContent = T('Не удалось подготовить AR. Проверьте интернет и попробуйте ещё раз.'); }
 }
 $('bAr').hidden = !(matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('ar'));
