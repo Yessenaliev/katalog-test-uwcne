@@ -116,7 +116,7 @@
   @media (prefers-reduced-motion:reduce){#hint{transition:none}}
 </style>
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('err').hidden = false; document.getElementById('err').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
-<script src="config.js?v=1796803128" charset="utf-8"></script>
+<script src="config.js?v=1796804274" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
@@ -168,7 +168,7 @@
 <div id="info" hidden><div class="bar"><b id="infoT"></b><button class="btn" id="infoX">Закрыть</button></div><div class="wrap" id="infoL"></div></div>
 <div id="ar" hidden><div class="bar"><b id="arT"></b><button class="btn" id="arX">Закрыть</button></div>
 <model-viewer id="mv" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" camera-controls touch-action="pan-y" shadow-intensity="1" alt="3D-модель остановки"><button slot="ar-button" class="btn wa" id="arGo">Поставить на улицу</button></model-viewer>
-<div class="note" id="arMsg"></div><div class="note" id="arNote"></div></div>
+<div class="note" id="arMsg"></div><div class="note" id="arNote"></div><button class="btn" id="arSv" hidden>Не держится на земле? Открыть через приложение Google</button></div>
 <div id="err" hidden></div>
 
 <script type="module">
@@ -601,6 +601,14 @@ async function openAr() {
 }
 $('bAr').hidden = !(matchMedia('(pointer:coarse)').matches || new URLSearchParams(location.search).has('ar'));
 $('bAr').onclick = openAr;
+
+$('arSv').hidden = !(/Android/i.test(navigator.userAgent) || new URLSearchParams(location.search).has('ar'));
+$('arSv').onclick = () => {
+  const m = centerModel(), mv = $('mv');
+  mv.setAttribute('ar-modes', 'scene-viewer quick-look webxr');
+  mv.src = new URL(`models/${m.id}.glb`, location.href).href;
+  $('arNote').textContent = T('Теперь нажмите «Поставить на улицу»: откроется приложение Google «Просмотр в AR». В нём модель показана со всеми деталями. Если приложения нет, телефон предложит его установить.');
+};
 $('arX').onclick = () => { $('ar').hidden = true; if (arUrl) { URL.revokeObjectURL(arUrl); arUrl = null; $('mv').removeAttribute('src'); } };
 
 
