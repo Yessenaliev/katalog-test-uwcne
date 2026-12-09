@@ -116,7 +116,7 @@
   @media (prefers-reduced-motion:reduce){#hint{transition:none}}
 </style>
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('err').hidden = false; document.getElementById('err').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
-<script src="config.js?v=1796828217" charset="utf-8"></script>
+<script src="config.js?v=1796830752" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
@@ -154,6 +154,7 @@
     <a class="btn" id="aCtor" href="konstruktor.html">Цвета и материалы</a>
     <a class="btn" id="aCall" href="#">Позвонить</a>
     <button class="btn wa" id="bWa">Заявка в WhatsApp</button>
+    <span id="lang" role="group" aria-label="Язык" style="display:inline-flex;gap:6px"><button class="btn" data-lang="ru">Рус</button><button class="btn" data-lang="kk">Қаз</button></span>
   </div>
 </footer>
 
@@ -176,7 +177,8 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {createCity} from './city.js';
-import {LANG, T, trSize} from './lang.js';
+import {LANG, T, trSize, translateDom, langButtons} from './lang.js';
+translateDom(); langButtons();
 import {detailize} from './detail.js';
 import {sizeInfo} from './sizes.js';
 
@@ -526,7 +528,7 @@ function paintUi() {
 function toggle(it, k, btn) {
   if (it.chosen.has(k)) it.chosen.delete(k); else { it.chosen.add(k); const o = it.data.parts[k]; if (o && k !== 'pano') { o.visible = true; o.position.y = .9; anims.set(it.m.id + k, {o, t:0}); } }
   btn.setAttribute('aria-pressed', it.chosen.has(k)); paintKits(it);
-  if (it.m.type === 'smart' && SOC[k] && it.chosen.has(k)) $('chipcap').textContent = SOC[k][1] + ': ' + SOC[k][2];
+  if (it.m.type === 'smart' && SOC[k] && it.chosen.has(k)) $('chipcap').textContent = T(SOC[k][1]) + ': ' + T(SOC[k][2]);
   applyParts(it); $('aCtor').href = `konstruktor.html#m=${it.m.id}&v=${bits(it)}`; keepHash(); changed = true;
 }
 
@@ -565,7 +567,7 @@ function openInfo() {
   $('infoT').textContent = T(m.name);
   const box = $('infoL'); box.textContent = '';
   const row = (title, text) => { const e = document.createElement('div'); e.className = 'it row'; const b = document.createElement('b'); b.textContent = T(title); const sp = document.createElement('span'); sp.textContent = text; e.append(b, sp); box.append(e); };
-  row('Размеры', (si.short ? si.short + (si.height ? ', ' + T('высота') + ' ' + si.height : '') : trSize(m.size)) + '. ' + T(si.source));
+  row('Размеры', (si.short ? si.short + (si.height ? ', ' + T('высота') + ' ' + trSize(si.height) : '') : trSize(m.size)) + '. ' + T(si.source));
   if (m.about) row('О модели', T(m.about));
   const inStd = keys.filter(k => std.has(k)).map(name), extra = keys.filter(k => !std.has(k)).map(name);
   row('В стандартном составе', inStd.length ? inStd.join(', ') : T('без дополнительного оснащения'));
@@ -600,7 +602,7 @@ async function openAr() {
     $('mv').src = arUrl; $('mv').alt = T(m.name);
     $('arMsg').textContent = '';
     const si = sizeInfo(m, it.data.h);
-    $('arNote').textContent = T('Размер в AR натуральный: ') + (si.short ? si.short + (si.height ? ', ' + T('высота') + ' ' + si.height : '') : trSize(m.size)) + '. ' +
+    $('arNote').textContent = T('Размер в AR натуральный: ') + (si.short ? si.short + (si.height ? ', ' + T('высота') + ' ' + trSize(si.height) : '') : trSize(m.size)) + '. ' +
       T('Как ставить: выйдите на улицу, наведите камеру на землю в 3–5 метрах перед собой и 5 секунд плавно водите телефоном, пока на земле не появятся точки или сетка. Потом нажмите «Поставить на улицу». Из окна на далёкую землю телефон плохо определяет расстояние: модель получается маленькой и «висит» в воздухе. Пробная функция.');
   } catch (e) { console.error(e); $('arMsg').textContent = T('Не удалось подготовить AR. Проверьте интернет и попробуйте ещё раз.'); }
 }
