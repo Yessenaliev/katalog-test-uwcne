@@ -293,7 +293,7 @@ a.btn.quiet{background:none;border-color:transparent;color:var(--muted);text-dec
 #lang{display:none!important}
 </style>
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('load').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
-<script src="config.js?v=1796826759" charset="utf-8"></script>
+<script src="config.js?v=1796828217" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
@@ -825,7 +825,9 @@ function loadModel(id) {
       m.userData.original = {color:m.color.clone(), map:m.map, roughness:m.roughness, metalness:m.metalness, emissive:m.emissiveIntensity};
       mats.set(m.name, m);
     }
-    return {scene:g.scene, parts, mats, box:new THREE.Box3().setFromObject(g.scene)};
+    const res = {scene:g.scene, parts, mats, box:new THREE.Box3().setFromObject(g.scene)};
+    
+    return renderer.compileAsync(g.scene, camera, scene).catch(() => {}).then(() => res);
   }));
   return cache.get(id);
 }
@@ -1056,7 +1058,11 @@ controls.addEventListener('change', () => dirty = Math.max(dirty, 3));
 renderer.domElement.addEventListener('pointerdown', () => { if (controls.autoRotate) spin(false); $('tip').hidden = true; showMore(false); invalidate(); });
 renderer.domElement.addEventListener('wheel', invalidate, {passive:true});
 const clock = new THREE.Clock();
+
+let gpuReady = false;
+renderer.compileAsync(scene, camera).catch(() => {}).then(() => { gpuReady = true; invalidate(); });
 function frame(dt) {
+  if (!gpuReady) return;
   for (const [k, a] of anims) { a.t += dt; const p = Math.min(1, a.t / .45); a.o.position.y = .9 * Math.pow(1 - p, 3); if (p >= 1) anims.delete(k); invalidate(); }
   if (controls.autoRotate) invalidate();
   controls.update(dt);

@@ -116,7 +116,7 @@
   @media (prefers-reduced-motion:reduce){#hint{transition:none}}
 </style>
 <script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('err').hidden = false; document.getElementById('err').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
-<script src="config.js?v=1796826759" charset="utf-8"></script>
+<script src="config.js?v=1796828217" charset="utf-8"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
@@ -339,7 +339,12 @@ function load(it) {
     const box = new THREE.Box3().setFromObject(g.scene), size = box.getSize(V(0, 0, 0)), c = box.getCenter(V(0, 0, 0));
     g.scene.position.set(-c.x, -box.min.y, -c.z);
     it.group.add(g.scene);
-    it.data = {parts, scene:g.scene, mats:[...swapped.values()], w:size.x, d:size.z, h:size.y};
+    
+    return renderer.compileAsync(it.group, camera, scene).catch(() => {}).then(() => {
+      it.data = {parts, scene:g.scene, mats:[...swapped.values()], w:size.x, d:size.z, h:size.y};
+    });
+  }).then(() => {
+    const parts = it.data.parts;
     it.chosen = memo.get(it.m.id) || new Set(ORDER.filter(p => parts[p] && (STD[it.m.id] || []).includes(p)));
     if (parts.pano && parts.win4 && !memo.has(it.m.id) && (STD[it.m.id] || []).includes('pano')) it.chosen.add('pano');
     memo.set(it.m.id, it.chosen);
@@ -705,7 +710,10 @@ $('galX').onclick = () => $('gal').hidden = true; $('galP').onclick = () => show
 
 const clock = new THREE.Clock();
 let frameCount = 0, time = 0, movedAt = 0;
-const draw = () => { layout(); const target = placeCamera(time); city.update(camera, target); if (composer) composer.render(); else renderer.render(scene, camera); };
+
+let gpuReady = false;
+renderer.compileAsync(scene, camera).catch(() => {}).then(() => { gpuReady = true; changed = true; });
+const draw = () => { if (!gpuReady) return; layout(); const target = placeCamera(time); city.update(camera, target); if (composer) composer.render(); else renderer.render(scene, camera); };
 function frame(dt) {
   time += dt; if (auto && time < autoUntil) changed = true;
   for (const [k, a] of anims) { a.t += dt; const p = Math.min(1, a.t / .45); a.o.position.y = .9 * Math.pow(1 - p, 3); if (p >= 1) anims.delete(k); changed = true; }
