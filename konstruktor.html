@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow">
+<title>3D-каталог остановок · Modul Group KZ</title>
+<style>
+:root{color-scheme:dark;--bg:#0f151d;--panel:#141c26;--card:#1b2531;--line:rgba(255,255,255,.12);--text:#eef3f8;--muted:#9fb0c0;--accent:#ffa22b;--bad:#ff7a6b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:var(--text)}
+button{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer}
+button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+#app{display:grid;grid-template-columns:236px 1fr 340px;height:100%}
+#models,#side{background:var(--panel);min-height:0;display:flex;flex-direction:column}
+#models{border-right:1px solid var(--line)}
+#side{border-left:1px solid var(--line)}
+.head{padding:12px 14px;border-bottom:1px solid var(--line)}
+.head h1{font-size:16px;line-height:1.25}
+.head h2{font-size:16px;line-height:1.25}
+.head p{color:var(--muted);font-size:12px;margin-top:4px}
+#cards{overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card{display:block;width:100%;text-align:left;padding:0;overflow:hidden;background:var(--card);flex:0 0 auto}
+.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.card b{display:block;font-size:12.5px;padding:6px 9px 0;font-weight:600}
+.card span{display:block;font-size:12px;color:var(--muted);padding:0 9px 7px;white-space:pre-line}
+.card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card[aria-pressed="true"] b{color:var(--accent)}
+#stage{position:relative;min-width:0;min-height:0}
+#stage canvas{display:block;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#mark{position:absolute;inset:0;pointer-events:none;opacity:.5}
+#load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-weight:600;background:rgba(15,21,29,.75);z-index:3}
+#views{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:2}
+#views button{background:rgba(20,28,38,.9);padding:6px 9px;font-size:13px}
+#note{position:absolute;left:10px;right:10px;top:8px;font-size:11.5px;color:#fff;text-shadow:0 1px 4px #000;z-index:2;pointer-events:none;text-align:center}
+#note{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px);background:rgba(12,18,26,.62);border-radius:9px;padding:4px 12px;text-shadow:none}
+#note b{font-weight:600}
+.tools{display:flex;gap:6px;padding:9px 14px 0;flex-wrap:wrap}
+.tools button{font-size:12px;padding:6px 9px}
+#list{flex:1;overflow:auto;padding:4px 14px 12px;min-height:0}
+#list h3{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:12px 0 4px}
+.row{display:flex;align-items:center;gap:9px;padding:6px 4px;border-radius:8px;cursor:pointer}
+.row:hover{background:rgba(255,255,255,.05)}
+.row input[type=checkbox],.row input[type=radio]{width:17px;height:17px;accent-color:var(--accent);flex:0 0 auto}
+.row .nm{flex:1;min-width:0}
+.row .pr{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.row input.edit{width:104px;background:#0d141c;border:1px solid var(--line);border-radius:7px;padding:3px 7px;text-align:right;font-size:13px}
+.foot{border-top:1px solid var(--line);padding:10px 14px 12px}
+.foot button{background:var(--accent);border-color:var(--accent);color:#1b1200;font-weight:700;padding:10px}
+.foot .acts{margin-top:2px}
+#mine{position:fixed;inset:0;z-index:9;background:rgba(6,10,15,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+#mine .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(540px,100%);max-height:90vh;display:flex;flex-direction:column;gap:10px}
+#mine textarea{width:100%;min-height:280px;flex:1;background:#0d141c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px/1.5 system-ui,sans-serif}
+#mine .btns{display:flex;gap:8px}
+#mine .btns button{flex:1}
+.swatches{display:flex;flex-wrap:wrap;gap:7px;padding:3px 4px}
+.sw{width:30px;height:30px;border-radius:50%;padding:0;border:2px solid rgba(255,255,255,.25)}
+.sw[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.cap{font-size:12px;color:var(--muted);padding:2px 4px 6px}
+.field{display:flex;flex-direction:column;gap:3px;padding:4px}
+.field span{font-size:12.5px}
+.field select{font:13px/1.3 system-ui,sans-serif;background:#0d141c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
+.foot .acts{display:flex;gap:6px}
+.foot .acts button{flex:1;padding:9px 6px;font-size:13px}
+.foot .acts button.alt{background:rgba(255,255,255,.07);border-color:var(--line);color:var(--text);font-weight:600}
+#kp{display:none}
+@media (max-width:900px){
+  .foot .acts{flex-wrap:wrap;justify-content:flex-end;max-width:210px}
+  .foot .acts button{flex:0 0 auto;padding:7px 9px;font-size:12px}
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 40vh minmax(0,1fr)}
+  #models,#stage,#side,#cards{min-width:0}
+  #stage{overflow:hidden}
+  #models{border-right:0;border-bottom:1px solid var(--line)}
+  #models .head{display:none}
+  #cards{flex-direction:row;padding:7px}
+  .card{width:128px}
+  .card b{font-size:11px;padding:4px 6px 0;line-height:1.2;height:31px;overflow:hidden}
+  .card span{font-size:10.5px;padding:0 6px 4px}
+  #side{border-left:0;border-top:1px solid var(--line)}
+  #side .head{padding:7px 12px}
+  #side .head p{display:none}
+  .tools{padding:6px 12px 0}
+  .foot{padding:7px 12px 9px;display:flex;gap:10px;align-items:center}
+  .foot #money{flex:1}
+  .foot button{width:auto;padding:9px 12px}
+  #views{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}
+  #views button{white-space:nowrap;font-size:12px;padding:6px 9px}
+  #note{font-size:10px}
+}
+
+.row .pr{font-size:11.5px;color:var(--muted);white-space:nowrap}
+
+
+html,body{height:auto;overflow:visible}
+body{overflow-x:hidden}
+#screen{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#app{flex:1;min-height:0;height:auto;grid-template-rows:minmax(0,1fr)}
+#bar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 10px;border-top:1px solid var(--line);background:#0b1017}
+#bar .lbl{color:var(--muted);font-size:12.5px}
+a.btn{display:inline-block;text-decoration:none;color:var(--text);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:7px 13px;font-size:13px}
+a.btn.wa{background:#1fa855;border-color:#1fa855;color:#04210f;font-weight:700}
+a.btn:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#filters{display:flex;gap:5px;flex-wrap:wrap;padding:8px 10px 0}
+#filters button{font-size:12px;padding:5px 9px}
+#about{font-size:12.5px;color:var(--muted);padding:8px 14px 0}
+.foot{display:block}
+.foot .acts{display:flex;gap:6px;flex-wrap:wrap;max-width:none}
+.foot .acts button{flex:1 1 30%;padding:9px 6px;font-size:13px;background:rgba(255,255,255,.07);border-color:var(--line);color:var(--text);font-weight:600}
+.foot .acts #bSend{flex:1 1 100%;background:#1fa855;border-color:#1fa855;color:#04210f;font-size:14.5px;padding:11px}
+#toast{font-size:12px;color:var(--muted);min-height:17px;margin-top:5px;text-align:center}
+#how{max-width:900px;margin:0 auto;padding:28px 18px 40px;display:grid;gap:18px}
+#how h2{font-size:20px}
+#how ol{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;list-style:none;counter-reset:s}
+#how li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px;counter-increment:s}
+#how li::before{content:counter(s);display:block;color:var(--accent);font-weight:800;font-size:18px}
+#how .links{display:flex;gap:8px;flex-wrap:wrap}
+#how p{color:var(--muted);font-size:13px}
+#mine .box{overflow:auto}
+#items{display:flex;flex-direction:column;gap:6px}
+.item{display:grid;grid-template-columns:1fr 62px auto auto;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.item small{display:block;color:var(--muted)}
+.item button{font-size:12px;padding:5px 8px}
+#mine input,#mine .inp{background:#0d141c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.form .wide{grid-column:1/-1}
+#mine textarea.msg{min-height:150px;flex:0 0 auto}
+#mine .btns{flex-wrap:wrap}
+@media (max-width:900px){
+  #app{grid-template-rows:auto minmax(0,34%) minmax(0,1fr)}
+  #side .head{padding:5px 12px}
+  #side .head h2{font-size:14px}
+  #cards{flex-direction:row}
+  #filters{padding:6px 7px 0}
+  #about{display:none}
+  .foot{padding:7px 12px 8px}
+  .foot .acts button{flex:1 1 30%;width:auto;padding:7px 5px;font-size:12px}
+  .foot .acts #bSend{padding:9px}
+  #toast{min-height:0;margin-top:3px}
+  #bar{gap:6px;padding:6px}
+  #bar .lbl{display:none}
+  a.btn{padding:6px 10px;font-size:12px}
+  #how ol{grid-template-columns:1fr}
+}
+#mSrc{font-size:11px!important}
+@media (max-width:900px){
+  #side .head p{display:block;font-size:11.5px;margin-top:1px}
+  #mSrc{font-size:10px!important}
+  #app{grid-template-rows:auto minmax(0,48%) minmax(0,1fr)}
+  .card img{aspect-ratio:2/1}
+  #note{font-size:9.5px;line-height:1.3;top:4px;padding:2px 8px}
+  #views{bottom:5px}
+  #views button{padding:5px 8px;font-size:11.5px}
+  .foot .acts #bSend{padding:8px}
+  #toast:empty{display:none}
+}
+@media (max-width:520px){
+  #bar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:4px;padding:5px 4px}
+  a.btn{white-space:nowrap;padding:6px 8px;font-size:11.5px} #bar .links{display:flex;gap:4px;flex-wrap:nowrap}
+}
+.smartonly,a.btn.smartonly{display:none}
+body.smart a.btn.smartonly{display:inline-block}
+body.smart section.smartonly{display:grid}
+body.smart #side .head{border-bottom-color:#19c6e6}
+body.smart #about{display:block;color:#7fe6fb}
+.card.smartcard{border-color:#19c6e6}
+#filters [data-tab="smart"]{flex:1 1 100%;border-color:#19c6e6;color:#7fe6fb;padding:7px 9px}
+#filters [data-tab="smart"][aria-pressed="true"]{background:#19c6e6;border-color:#19c6e6;color:#04222b;font-weight:700}
+#filters [data-tab="usn"]{border-color:#8fa4bd}
+#filters [data-tab="usn"][aria-pressed="true"]{background:#8fa4bd;border-color:#8fa4bd;color:#0d141c;font-weight:700}
+#filters em{font-style:normal;font-size:10px;background:#ffa22b;color:#1b1200;border-radius:5px;padding:0 4px;margin-left:4px;font-weight:700}
+.head a{color:var(--accent)}
+.head p.step,.foot p.step{display:flex;align-items:center;gap:7px;color:var(--text);font-weight:700;font-size:12.5px;margin:7px 0 0}
+#side .head p.step{margin:0 0 6px}
+.foot p.step{margin:0 0 7px}
+.step i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:var(--accent);color:#1b1200;font-size:11.5px;flex:0 0 auto}
+.foot .acts button.txt{flex:1 1 40%;background:none;border:0;color:var(--muted);font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:3px;font-size:12px}
+.foot .acts #bAdd{flex:1 1 100%}
+#more{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(12,18,26,.95);border:1px solid var(--line);border-radius:12px;padding:8px;z-index:4;width:min(300px,calc(100% - 16px))}
+#more button{font-size:12.5px;padding:7px 8px}
+#views button{font-size:13px;padding:8px 14px}
+details.sec{border-bottom:1px solid var(--line)}
+details.sec summary{cursor:pointer;padding:10px 2px;font-weight:700;font-size:13px;list-style:none;display:flex;justify-content:space-between;gap:8px}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary::after{content:"▸";color:var(--muted)}
+details.sec[open] summary::after{content:"▾"}
+details.sec>div{padding-bottom:8px}
+details.sec h3:first-child{margin-top:2px}
+button.reset{background:none;border:0;color:var(--accent);text-decoration:underline;padding:2px 4px;font-size:12px}
+#lang{position:absolute;top:8px;right:8px;display:inline-flex;gap:3px;z-index:2}
+#lang button{padding:5px 9px;font-size:12px;border-radius:8px;background:rgba(20,28,38,.9)}
+#note{left:8px;right:auto;transform:none;text-align:left;max-width:calc(100% - 120px)}
+a.btn.quiet{background:none;border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding-left:6px;padding-right:6px}
+.phoneonly{display:none!important}
+#smartinfo{max-width:900px;margin:0 auto;padding:28px 18px 0;gap:14px}
+#smartinfo .badge{color:#04222b;background:#19c6e6;border-radius:8px;padding:5px 10px;font-weight:700;font-size:12.5px;justify-self:start}
+#smartinfo p{color:var(--muted);font-size:13.5px}
+#smartinfo ol.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;list-style:none;counter-reset:f}
+#smartinfo ol.feat li{background:var(--panel);border:1px solid #19506a;border-radius:12px;padding:12px;font-size:13px;color:var(--muted);counter-increment:f}
+#smartinfo ol.feat b{display:block;color:var(--text);margin-bottom:4px}
+#smartinfo ol.feat b::before{content:"0" counter(f) " ";color:#19c6e6}
+#smartinfo .chips{display:flex;flex-wrap:wrap;gap:6px}
+#smartinfo .chips span{border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:12.5px}
+#smartinfo img{width:100%;border-radius:12px;display:block;background:#fff}
+#smartinfo .renders{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#smartinfo .renders figcaption{font-size:12px;color:var(--muted);padding-top:4px}
+@media (max-width:700px){#smartinfo .renders{grid-template-columns:1fr}}
+@media (max-width:900px){
+  #smartinfo ol.feat{grid-template-columns:1fr}
+  body.smart #about{display:none}
+  #filters{flex-wrap:nowrap;overflow-x:auto}
+  #filters button{white-space:nowrap;flex:0 0 auto}
+  #filters [data-tab="smart"]{flex:0 0 auto;order:-1;padding:5px 9px}
+  .foot p.step{display:none}
+  #side .head p.step{font-size:11px;margin-bottom:3px}
+  .foot .acts #bAdd{flex:1 1 100%;padding:6px}
+  .foot .acts button.txt{padding:1px;font-size:11.5px}
+  .phoneonly{display:inline-block!important}
+  #views{justify-content:center}
+  #views button{padding:6px 11px;font-size:12px}
+  #more{bottom:44px}
+}
+@media (max-width:420px){
+  #bar{gap:3px;padding:5px 3px}
+  a.btn{padding:6px 7px;font-size:11px}
+}
+
+@media (max-width:900px){
+  body{padding-bottom:104px}
+  #screen{display:block;height:auto}
+  #app{display:block;height:auto}
+  #stage{position:sticky;top:0;height:50vh;height:50svh;min-height:300px;z-index:5}
+  #side{display:block}
+  #list{overflow:visible;padding-bottom:6px}
+  #about{display:block}
+  #filters{flex-wrap:wrap;overflow:visible}
+  #filters button{flex:1 0 auto}
+  #filters [data-tab="smart"]{order:0;flex:1 1 100%}
+  #side .head p.step{font-size:12.5px}
+  .foot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);padding:7px 10px 5px;display:block}
+  .foot .acts{max-width:none;justify-content:center}
+  .foot .acts #bSend{flex:1 1 58%;padding:11px 6px;font-size:13.5px}
+  .foot .acts #bAdd{flex:1 1 36%;padding:9px 4px}
+  .foot .acts button.txt{flex:0 0 auto;padding:2px 10px}
+  #bar{flex-wrap:wrap;justify-content:center;overflow:visible;padding:10px 6px}
+  #bar .links{flex-wrap:wrap;justify-content:center}
+  #note{max-width:calc(100% - 100px)}
+}
+
+@media (max-width:900px) and (max-height:640px){
+  .card{width:150px}
+  .card img{display:none}
+  .card b{padding-top:6px}
+  #filters{flex-wrap:nowrap;overflow-x:auto}
+  #filters button,#filters [data-tab="smart"]{flex:0 0 auto;white-space:nowrap}
+  #filters [data-tab="smart"]{order:-1}
+  .foot .acts button.txt{display:none}
+  body{padding-bottom:62px}
+  #stage{min-height:260px}
+}
+#photos{padding:4px 14px 8px}
+#photos h3{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin:4px 0 6px}
+#photos .strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+#photos .strip button{flex:0 0 96px;height:66px;padding:0;overflow:hidden;border-radius:8px}
+#photos .strip img{width:100%;height:100%;object-fit:cover;display:block}
+#viewer{position:fixed;inset:0;z-index:12;background:rgba(4,8,12,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:52px 10px 66px}
+#viewer img{max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:8px;cursor:pointer}
+#viewer p{font-size:12.5px;color:var(--muted);text-align:center}
+#viewer p b{color:var(--text);margin-left:6px;white-space:nowrap}
+#viewer button{position:absolute;font-size:22px;line-height:1;width:48px;height:42px;padding:0;background:rgba(20,28,38,.9)}
+#vPrev{left:calc(50% - 56px);bottom:12px}
+#vNext{left:calc(50% + 8px);bottom:12px}
+#vClose{right:10px;top:8px}
+#kp{display:none}
+@media print{
+  #viewer{display:none!important}
+  #smartinfo{display:none!important}
+  html,body{height:auto;overflow:visible;background:#fff;color:#000}
+  #screen,#how,#mine{display:none!important}
+  #kp{display:block;font:12.5px/1.45 system-ui,Arial,sans-serif;color:#000}
+  #kp h1{font-size:19px;margin:0 0 4px}
+  #kp img{width:100%;max-height:105mm;object-fit:contain;margin:8px 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #kp table{width:100%;border-collapse:collapse}
+  #kp td{border-bottom:1px solid #ccc;padding:3px 4px;vertical-align:top}
+  #kp .small{font-size:11px;color:#444;margin-top:6px}
+  @page{size:A4;margin:12mm}
+}
+#lang{display:none!important}
+</style>
+<script>if (location.protocol === 'file:') addEventListener('DOMContentLoaded', () => { document.getElementById('load').textContent = 'Из файла 3D не открывается. Запустите «Открыть каталог.bat» в папке каталога.'; });</script>
+<script src="config.js?v=1796802230" charset="utf-8"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="city.js">
+<link rel="modulepreload" href="sizes.js">
+<link rel="modulepreload" href="lang.js">
+<link rel="modulepreload" href="detail.js">
+
+</head>
+<body>
+<div id="screen">
+<div id="app">
+  <nav id="models" aria-label="Остановки">
+    <div class="head"><h1>3D-каталог остановок</h1><p><span data-company></span> · <a href="index.html" data-all>показать все сразу</a> · <a href="index.html" id="toKar">3D-карусель</a></p><p class="step"><i>1</i><span>Выберите остановку</span></p></div>
+    <div id="filters" role="group" aria-label="Тип остановки">
+      <button data-filter="all" aria-pressed="true">Все</button>
+      <button data-filter="trade" aria-pressed="false">С торговлей</button>
+      <button data-filter="warm" aria-pressed="false">Тёплые</button>
+      <button data-filter="open" aria-pressed="false">Открытые</button>
+      <button data-tab="usn" aria-pressed="false">Типовые по УСН РК</button>
+      <button data-tab="smart" aria-pressed="false"><span>★ Умная остановка</span> <em>новое</em></button>
+    </div>
+    <div id="cards"></div>
+  </nav>
+
+  <main id="stage">
+    <span id="lang" role="group" aria-label="Язык"><button data-lang="ru">Рус</button><button data-lang="kk">Қаз</button></span>
+    <div id="load">Загружаю 3D…</div>
+    <canvas id="mark"></canvas>
+    <div id="note"><span id="tip"><b>Крутите остановку мышью или пальцем</b><br></span><span>3D-визуализация для выбора. Это не чертёж и не расчёт.</span></div>
+    <div id="more" role="group" aria-label="Другие виды" hidden>
+      <button data-view="back">Сзади</button>
+      <button data-view="plan">Сверху</button>
+      <button data-view="left">Слева</button>
+      <button data-view="right">Справа</button>
+      <button data-view="cut">Без крыши</button>
+      <button id="bSpin" aria-pressed="false">Облёт</button>
+      <button id="bSize" aria-pressed="true">Размеры</button>
+      <button id="bCity" aria-pressed="true">Город</button>
+    </div>
+    <div id="views">
+      <button data-view="front">Снаружи</button>
+      <button data-view="inside">Внутри</button>
+      <button id="bNight" aria-pressed="false">Вечер</button>
+      <button id="bMore" aria-expanded="false">Ещё ▾</button>
+    </div>
+  </main>
+
+  <aside id="side" aria-label="Комплектация">
+    <div class="head"><p class="step"><i>2</i><span>Настройте под себя</span></p><h2 id="mName"></h2><p id="mSize"></p><p id="mSrc"></p></div>
+    <div id="about"></div>
+    <div id="photos" hidden><h3></h3><div class="strip"></div></div>
+    <div id="list"></div>
+    <div class="foot">
+      <p class="step"><i>3</i><span>Отправьте заявку</span></p>
+      <div class="acts">
+        <button id="bSend">Заявка в WhatsApp</button>
+        <button id="bAdd">+ Добавить в заявку</button>
+        <button id="bLink" class="txt">Поделиться ссылкой</button>
+        <button id="bKp" class="txt">Сохранить PDF</button>
+      </div>
+      <div id="toast" role="status"></div>
+    </div>
+  </aside>
+</div>
+<div id="bar"><span class="links" data-links></span><a class="btn quiet phoneonly" href="index.html" data-all>Все остановки</a><a class="btn quiet smartonly" href="#smartinfo">Что умеет ↓</a><a class="btn quiet" href="#how">Как заказать ↓</a></div>
+</div>
+
+<section id="smartinfo" class="smartonly">
+  <p class="badge">★ Новое решение · концепция</p>
+  <h2>Умная остановка</h2>
+  <p>Всесезонный павильон 10 × 2,5 м: открытая зона ожидания и закрытая климат-зона с автоматическими дверями. Связь и интернет: QMobile.</p>
+  <ol class="feat">
+    <li><b>Отопление зимой</b>ИК-обогреватели под потолком и подогрев скамеек. Включаются автоматически ниже +5 °C.</li>
+    <li><b>Кондиционирование летом</b>Инверторная сплит-система в климат-зоне, выше +26 °C, с датчиком присутствия.</li>
+    <li><b>Бесплатный Wi-Fi</b>Точка доступа Wi-Fi 6 на канале связи QMobile, вход по номеру телефона и SMS-коду.</li>
+    <li><b>Расписание и прибытие</b>Экраны снаружи и внутри: маршруты и время прибытия по GPS транспорта, озвучка по кнопке.</li>
+    <li><b>Зарядка устройств</b>USB-A и USB-C в стойке и подлокотниках скамеек, беспроводная Qi-площадка.</li>
+    <li><b>Видеонаблюдение и аналитика</b>IP-камеры в обеих зонах и на кровле, кнопка SOS, трансляция в ситуационный центр полиции или акимата.</li>
+  </ol>
+  <div class="chips"><span>Драка и агрессия</span><span>Падение человека</span><span>Оставленный предмет</span><span>Вандализм</span><span>Скопление людей</span><span>Подсчёт пассажиропотока</span><span>Распознавание госномеров</span></div>
+  <p>Каркас: оцинкованная сталь. Остекление: закалённое стекло. Питание: 220 / 380 В, мощность уточняется. Управление: датчики и диспетчер. Подключение к данным транспорта и ситуационному центру согласуется в проекте.</p>
+  <h3>Как это будет выглядеть</h3>
+  <div class="renders">
+    <figure><a href="pictures/smart-r-day.jpg" target="_blank"><img src="pictures/smart-r-day.jpg" alt="Умная остановка днём" loading="lazy"></a><figcaption>День</figcaption></figure>
+    <figure><a href="pictures/smart-r-evening.jpg" target="_blank"><img src="pictures/smart-r-evening.jpg" alt="Умная остановка вечером" loading="lazy"></a><figcaption>Вечер</figcaption></figure>
+    <figure><a href="pictures/smart-r-winter.jpg" target="_blank"><img src="pictures/smart-r-winter.jpg" alt="Умная остановка зимой" loading="lazy"></a><figcaption>Зима</figcaption></figure>
+    <figure><a href="pictures/smart-r-inside.jpg" target="_blank"><img src="pictures/smart-r-inside.jpg" alt="Внутри климат-зоны" loading="lazy"></a><figcaption>Внутри климат-зоны</figcaption></figure>
+  </div>
+  <p>Визуализации по концепции. Это не чертёж и не расчёт.</p>
+  <h3>Экран на остановке</h3>
+  <img src="pictures/smart-screen.jpg" alt="Пример экрана: маршруты, время прибытия, Wi-Fi, климат и зарядка" loading="lazy">
+  <h3>Общий вид</h3>
+  <img src="pictures/smart-concept.jpg" alt="Умная остановка: вид с дороги и шесть функций" loading="lazy">
+  <div class="links"><a class="btn wa" data-smartwa target="_blank" rel="noopener">Обсудить умную остановку в WhatsApp</a></div>
+</section>
+
+<section id="how">
+  <h2>Как заказать остановку</h2>
+  <ol>
+    <li>Выберите остановку и соберите комплектацию: цвет, материалы, оснащение.</li>
+    <li>Добавьте один или несколько вариантов в заявку и укажите количество и город.</li>
+    <li>Отправьте заявку в WhatsApp. Менеджер уточнит размеры, сроки и стоимость.</li>
+  </ol>
+  <div class="links" data-links></div>
+  <p id="where"></p>
+</section>
+
+<div id="mine" role="dialog" aria-modal="true" aria-label="Заявка" hidden>
+  <div class="box">
+    <h2>Ваша заявка</h2>
+    <div id="items"></div>
+    <button id="bAddHere">+ Добавить то, что на экране</button>
+    <div class="form">
+      <input id="fName" placeholder="Ваше имя или организация" autocomplete="name" aria-label="Имя или организация">
+      <input id="fCity" placeholder="Город или район установки" aria-label="Город или район установки">
+      <input id="fNote" class="wide" placeholder="Комментарий: сроки, размеры, пожелания" aria-label="Комментарий">
+    </div>
+    <textarea id="mineText" class="msg" readonly aria-label="Текст заявки"></textarea>
+    <p id="copyNote" role="status"></p>
+    <div class="btns"><button id="bWa">Открыть в WhatsApp</button><button id="bCopy">Скопировать</button><button id="bClose">Вернуться</button></div>
+  </div>
+</div>
+
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Фото построенной остановки" hidden>
+  <img id="vImg" alt="">
+  <p><span id="vNote">Цвет и комплектация на фото могут отличаться от 3D.</span> <b id="vCount"></b></p>
+  <button id="vPrev" aria-label="Предыдущее фото">‹</button><button id="vNext" aria-label="Следующее фото">›</button><button id="vClose" aria-label="Закрыть">✕</button>
+</div>
+
+<section id="kp" aria-hidden="true"></section>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {detailize} from './detail.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {createCity} from './city.js';
+import {createSizes, sizeInfo} from './sizes.js';
+import {LANG, T, trSize, translateDom, langButtons, missing} from './lang.js';
+
+translateDom(); langButtons();
+
+const $ = id => document.getElementById(id);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+
+const SITE = window.SITE, STD = window.STD, PHOTOS = window.PHOTOS || {};
+const LABEL = {
+  win4:'Окна: 4 секции, снизу панели', pano:'Панорамное остекление',
+  benches:'Скамьи в тёплом зале', routes:'Схема маршрутов в зале', heaters:'Обогреватели', convectors:'Конвекторы',
+  ac:'Кондиционер', sockets:'Зарядка USB', shop:'Цветы в витрине', counter:'Прилавок с кассой', shelves:'Стеллажи для товара', fridge:'Холодильники',
+  tables:'Столы и стулья', wc:'Санузел', bench_out:'Лавка под навесом', map_out:'Схема под навесом', board:'Табло прибытия', cctv:'Камеры наблюдения',
+  wifi:'Wi-Fi', screen:'Экраны расписания и прибытия', sos:'Тревожная кнопка SOS', lights:'Освещение и подсветка', bins:'Урна', planters:'Клумбы', pole:'Указатель с номерами маршрутов', access:'Озвучка по кнопке и тактильная разметка (предложение)',
+  firstaid:'Аптечка и место для дефибриллятора', cafe:'Мини-кафе с окном выдачи', terminal:'Терминал оплаты и справок', water:'Питьевая вода', solar:'Солнечные панели на крыше', bikes:'Велопарковка'
+};
+const GROUPS = [
+  ['Внутри', ['shop','counter','tables','shelves','fridge','wc','benches','routes','heaters','convectors','ac']],
+  ['Техника', ['screen','board','cctv','wifi','sockets','sos']],
+  ['Навес и улица', ['bench_out','map_out','lights','planters','pole','bins','access']],
+  ['Для города (предложение)', ['firstaid','cafe','terminal','water','solar','bikes']]
+];
+
+const MODELS = [
+  {id:'aktau-magazin', type:'trade', name:'Павильон 10,5 м: магазин, тёплый зал, навес', size:'10,5 × 2,5 м, высота около 3 м.', about:'Магазин 3 м, тёплый зал 3,5 м и навес 4 м со скруглённой рамой.', inside:[V(.9,1.65,.05), V(-2.0,1.2,-.55)], labels:{benches:'Скамья в тёплом зале'}},
+  {id:'cvety-18', type:'trade', name:'Комплекс 18,2 м: цветы, тёплая и открытая', size:'18,2 × 3,6 м, высота 3,85 м.', about:'Цветочная витрина, касса и санузел, тёплая и холодная остановки по 4 м.', inside:[V(4.8,1.7,.6), V(1.5,1.2,-.9)]},
+  {id:'torg-16', type:'trade', name:'Павильон 16 м: торговая, тёплая и открытая зоны', size:'16,0 × 3,16 м, высота около 2,9 м.', about:'Торговая зона 8 м, тёплая 4 м и открытая 3,8 м.', inside:[V(-.2,1.8,1.1), V(-5.5,1.0,-.4)]},
+  {id:'kofe-13', type:'trade', name:'Тёплая остановка с кофейней, 13 м', size:'13,0 × 3,0 м, высота 3,3 м.', about:'Кофейня 6 м, тёплый зал ожидания 4 м и навес 3 м.', inside:[V(-.9,1.7,.2), V(-5.2,1.1,-.1)], labels:{heaters:'Потолочные обогреватели', board:'Табло в зале'}},
+  {id:'vydacha-13', type:'trade', name:'Отапливаемая остановка с окном выдачи, 12,9 м', size:'12,9 × 3,9 м, высота 3,8–4,1 м.', about:'Точка еды с окнами выдачи и отапливаемый зал ожидания 7 м.', inside:[V(5.6,1.75,.7), V(.2,1.2,-.8)], labels:{counter:'Стойка и полки выдачи'}},
+  {id:'babatai-10', type:'trade', name:'Остановка с торговой зоной, 10 м', size:'10,0 × 2,6 м, высота около 3,2 м.', about:'Торговля 5 м, тёплый зал 3 м и открытая часть 2 м.', inside:[V(2.8,1.65,.8), V(.3,1.1,-.7)]},
+  {id:'tip1-10', type:'warm', name:'Типовая остановка «ТИП 1», 10 м', size:'10,0 × 2,65 м, высота 3,25 м.', about:'Тёплый модуль 5 м и навес 5 м с отделкой под дерево.', inside:[V(-.4,1.65,.6), V(-4.5,1.1,-.8)], labels:{heaters:'Тепловая завеса у двери', bench_out:'Лавка-упор под навесом', routes:'Планшет с картой в зале', map_out:'Инфографика под навесом'}},
+  {id:'tip1-12', type:'trade', name:'«ТИП 1» с коммерческим модулем, 12 м', size:'12,0 × 2,65 м, высота 3,25 м.', about:'Типовая остановка с добавочным коммерческим модулем 2 м, тёплым залом 5 м и навесом 5 м.', inside:[V(-.4,1.65,.6), V(-4.5,1.1,-.8)], labels:{heaters:'Тепловая завеса у двери', bench_out:'Лавка-упор под навесом', routes:'Планшет с картой в зале', map_out:'Инфографика под навесом'}},
+  {id:'teplaya-10', type:'warm', name:'Тёплая остановка с летней частью, 10 м', size:'10,06 × 2,56 м, высота 3,3 м.', about:'Тёплая часть 5 м и летняя 5 м.', inside:[V(-.4,1.65,.6), V(-4.5,1.1,-.8)], labels:{heaters:'Конвектор отопления'}},
+  {id:'otkrytaya-3m', type:'open', name:'Открытая остановка 3 × 1,5 м', size:'3,0 × 1,5 м, высота 2,4–2,5 м.', about:'Наклонная кровля, рекламные поля и знак остановки. Похожая уже построена.', labels:{bench_out:'Лавка 1,5 м'}},
+  {id:'shkola-6', type:'open', name:'Открытая остановка 6 м', size:'6,0 × 2,0 м, высота до 3,0 м.', about:'Красный павильон с боковой скамьёй и схемой маршрутов.'},
+  {id:'derevo', type:'open', name:'Открытая остановка с деревянной отделкой', size:'Около 5 × 2 м.', about:'Наклонная кровля и стены из деревянных реек.'},
+  {id:'open-flat', type:'open', name:'Павильон со стеклянной крышей', size:'Около 4,5 × 1,4 м.', about:'Лёгкий павильон с плоской стеклянной крышей.'},
+  {id:'open-visor', type:'open', name:'Павильон с козырьком', size:'Около 4,5 × 2 м.', about:'Наклонный стеклянный козырёк и боковые экраны от ветра.'},
+  {id:'open-green', type:'open', name:'Павильон с зелёной крышей', size:'Около 5 × 1,6 м.', about:'Озеленённая крыша и отдельные рекламные стойки.'},
+  {id:'open-arch', type:'open', name:'Павильон с арочной крышей', size:'Около 5 × 1,7 м.', about:'Гнутая прозрачная крыша и рекламные стойки по бокам.'},
+  {id:'s-uteplennaya', type:'warm', name:'Утеплённая остановка с открытой частью (построена)', size:'Около 6,5 × 2,5 м, высота около 2,8 м.', about:'Уже построена. Тёплый зал и открытая часть с лавкой под общей крышей.', inside:[V(-.75,1.65,.6), V(-2.8,1.0,-.6)], labels:{heaters:'Конвектор отопления', routes:'Схема маршрутов в зале'}},
+  {id:'s-teplaya', type:'warm', name:'Тёплая остановка с открытой частью (построена)', size:'Около 9,6 × 2,7 м, высота около 3 м.', about:'Уже построена. Тёплый зал и открытая часть с лавкой под общей крышей.', inside:[V(-.4,1.65,.7), V(-3.8,1.0,-.7)], labels:{heaters:'Конвектор отопления'}},
+  {id:'s-karkas', type:'open', name:'Каркасная остановка со стеклом (построена)', size:'Около 4,4 × 2,3 м, высота около 2,9 м.', about:'Уже построена. Стальной каркас, стекло, металлическая крыша и лавка со спинкой.'},
+  {id:'s-dva-kioska', type:'trade', name:'Павильон с двумя киосками и арочным навесом', size:'Около 12 × 2,9 м.', about:'Два киоска по краям и зона ожидания под арочным каркасом.'},
+  {id:'s-arka', type:'trade', name:'Остановка с арочной крышей и киоском', size:'Около 8,4 × 2,7 м.', about:'Крыша волной, киоск посередине и рекламные поля на торцах.', labels:{bench_out:'Кресла под крышей', counter:'Полка у окна киоска'}},
+  {id:'s-serebro', type:'trade', name:'Комплекс с колонной и торговым павильоном', size:'Около 11,2 × 2,6 м, высота около 3,4 м.', about:'Рекламная колонна, зона ожидания и торговый павильон.', inside:[V(.5,1.7,.7), V(4.8,1.1,-.3)]},
+  {id:'s-zhel-pav', type:'trade', name:'Жёлтый остановочный комплекс с павильоном', size:'Около 12,2 × 3 м, высота около 3,6 м.', about:'Стеклянный торговый павильон и длинная зона ожидания.', inside:[V(-2.4,1.8,.9), V(-5.2,1.0,-.3)]},
+  {id:'s-blok', type:'trade', name:'Длинный навес с блоком посередине', size:'Около 10,8 × 2,3 м.', about:'Блок в центре, два крыла ожидания и рекламные поля.', labels:{bench_out:'Скамьи по обе стороны'}},
+  {id:'s-chern-portal', type:'trade', name:'Чёрный торгово-остановочный комплекс', size:'Около 11 × 2,6 м, высота около 3 м.', about:'Магазин, зал и открытое ожидание под рамой со скруглением.', inside:[V(-.4,1.65,.6), V(-4.6,1.1,-.3)]},
+  {id:'s-chern-mag', type:'trade', name:'Чёрный павильон с рекламой и магазином', size:'Около 11,6 × 2,6 м, высота около 3,2 м.', about:'Открытое ожидание, большие рекламные поля и магазин.', inside:[V(2.5,1.75,.7), V(0,1.1,-.4)]},
+  {id:'s-zhel-portal', type:'open', name:'Остановка с жёлтыми арками', size:'Около 11 × 2,4 м, высота около 3,4 м.', about:'Две яркие арки по краям и лёгкий белый навес.'},
+  {id:'s-chern3', type:'open', name:'Чёрная остановка с рекламными полями', size:'Около 7 × 1,8 м.', about:'Секции из стекла и рекламы, стеклянная крыша и подсветка.'},
+  {id:'s-polukrug', type:'open', name:'Чёрная остановка с полукруглой крышей', size:'Около 4,8 × 1,7 м.', about:'Гнутая прозрачная крыша, рекламный торец и схема маршрутов.'},
+  {id:'s-belo-zel', type:'open', name:'Бело-зелёная открытая остановка', size:'Около 5 × 1,7 м, высота около 2,7 м.', about:'Светлые стены, зелёные акценты и крыша из реек.'},
+  
+  {id:'usn-01', type:'usn', name:'УСН № 01: навес с лайтбоксом, 4 м', size:'4,0 × 1,8 м, высота 2,6 м.', about:'Окрашенные оцинкованные листы, деревянная скамья, лайтбокс, указатель маршрута. Масса по сборнику 808 кг; указаны две ширины: 1,8 и 1,4 м.', labels:{bench_out:'Скамья деревянная', map_out:'Лайтбокс со схемой', pole:'Указатель маршрута'}},
+  {id:'usn-02', type:'usn', name:'УСН № 02: с арочной крышей, 4,3 м', size:'4,3 × 1,8 м, высота 2,5 м.', about:'Крыша и стенки из окрашенного оцинкованного листа, деревянная скамья. Масса по сборнику 558 кг.', labels:{bench_out:'Скамья деревянная'}},
+  {id:'usn-03', type:'usn', name:'УСН № 03: с тонированным стеклом, 4,3 м', size:'4,3 × 1,8 м, высота 2,6 м.', about:'Стенки из калёного стекла (триплекс), деревянная скамья. Масса по сборнику 614 кг.', labels:{bench_out:'Скамья деревянная'}},
+  {id:'usn-04', type:'usn', name:'УСН № 04: красная, с будкой и прожекторами, 5,5 м', size:'5,5 × 2,7 м, высота 2,8 м.', about:'Калёное стекло, закрытая будка, прожекторы на кронштейнах, деревянная скамья. Масса с будкой 858 кг.', labels:{bench_out:'Скамья деревянная', pole:'Табло с надписью', lights:'Прожекторы на кронштейнах'}},
+  {id:'usn-05', type:'usn', name:'УСН № 05: жёлтая, с будкой и прожекторами, 5,2 м', size:'5,2 × 2,7 м, высота 2,8 м.', about:'Стенка из окрашенного листа, закрытая будка, прожекторы на кронштейнах, деревянная скамья. Масса с будкой 847 кг.', labels:{bench_out:'Скамья деревянная', pole:'Табло с надписью', lights:'Прожекторы на кронштейнах'}},
+  {id:'usn-06', type:'usn', name:'УСН № 06: с торцевым лайтбоксом, 5 м', size:'5,0 × 1,8 м, высота 2,6 м.', about:'Задняя стенка из окрашенного листа, лайтбокс и боковая панель с калёным стеклом, деревянная скамья. Масса по сборнику 821 кг; указаны две ширины: 1,8 и 1,2 м.', labels:{bench_out:'Скамья деревянная', map_out:'Лайтбокс со схемой'}},
+  {id:'usn-07', type:'usn', name:'УСН № 07: с лайтбоксом, 6 м', size:'6,0 × 1,8 м, высота 2,6 м.', about:'Задняя стенка из окрашенного листа, лайтбокс с калёным стеклом, деревянная скамья. Масса по сборнику 930 кг; указаны две ширины: 1,8 и 1,2 м.', labels:{bench_out:'Скамья деревянная', map_out:'Лайтбокс со схемой'}},
+  {id:'usn-08', type:'usn', name:'УСН № 08: с двумя лайтбоксами, 6 м', size:'6,0 × 1,8 м, высота 2,6 м.', about:'Калёное стекло, лайтбоксы, указатель маршрута, деревянная скамья. Масса по сборнику 911 кг; указаны две ширины: 1,8 и 1,4 м.', labels:{bench_out:'Скамья деревянная', map_out:'Лайтбокс со схемой', pole:'Указатель маршрута'}},
+  {id:'usn-09', type:'usn', name:'УСН № 09: с наклонной опорой и будкой, 6,4 м', size:'6,4 × 3,0 м, высота 2,5 м.', about:'Металлический каркас, закрытая будка с калёным стеклом, скамья из металла и дерева. Масса с будкой 650 кг.', labels:{bench_out:'Скамья деревянная', pole:'Табло с надписью'}},
+  {id:'usn-11', type:'usn', name:'УСН № 11: перфорированные стенки и лайтбокс, 4,2 м', size:'4,2 × 1,7 м, высота 2,5 м.', about:'Перфорированный металлический лист, лайтбокс, деревянная скамья. Масса по сборнику 515 кг.', labels:{bench_out:'Скамья деревянная', map_out:'Лайтбокс со схемой'}},
+  {id:'usn-12', type:'usn', name:'УСН № 12: с перфорированными стенками, 4,2 м', size:'4,2 × 1,7 м, высота 2,5 м.', about:'Перфорированный металлический лист, деревянная скамья. Масса по сборнику 365 кг.', labels:{bench_out:'Скамья деревянная'}},
+  {id:'usn-13', type:'usn', name:'УСН № 13: два блока с крышей из поликарбоната, 7,44 м', size:'7,44 × 1,8 м, высота 2,5 м.', about:'Два блока, крыша из поликарбоната, стенки из окрашенного листа, деревянные скамьи. Масса по сборнику 1042 кг.', labels:{bench_out:'Скамья деревянная'}},
+  {id:'usn-14', type:'usn', name:'УСН № 14: два блока с тонированным стеклом, 7,9 м', size:'7,9 × 1,8 м, высота 2,6 м.', about:'Два блока, стенки из калёного стекла, деревянные скамьи. Масса по сборнику 906 кг.', labels:{bench_out:'Скамья деревянная'}},
+  {id:'usn-15', type:'usn', name:'УСН № 15: полукупол с шаныраком, 3 м', size:'3,0 × 2,3 м, высота 2,5 м.', about:'Полукупол из окрашенного листа, шанырак из металлических труб, металлические кереге, деревянные скамьи. Масса по сборнику 417 кг.', labels:{bench_out:'Скамья деревянная'}},
+  {id:'usn-16', type:'usn', name:'УСН № 16: узкая с лайтбоксом, 4,13 м', size:'4,13 × 1,2 м, высота 2,4 м.', about:'Стенки из окрашенного листа, лайтбокс с калёным стеклом, деревянная скамья. Масса по сборнику 469 кг.', labels:{bench_out:'Скамья деревянная', map_out:'Лайтбокс со схемой'}},
+  {id:'usn-17', type:'usn', name:'УСН № 17: с ребристой арочной крышей, 4,2 м', size:'4,2 × 1,8 м, высота 2,5 м.', about:'Крыша с рёбрами жёсткости, стенки из окрашенного листа, деревянная скамья. Масса по сборнику 615 кг.', labels:{bench_out:'Скамья деревянная'}},
+  {id:'usn-18', type:'usn', name:'УСН № 18: синяя, 4 м', size:'4,0 × 1,642 м, высота 2,6 м.', about:'Стенки из окрашенного листа, лайтбоксы, указатель маршрута, деревянная скамья. Масса по сборнику 791 кг.', labels:{bench_out:'Скамья деревянная', pole:'Указатель маршрута'}},
+  {id:'usn-19', type:'usn', name:'УСН № 19: синяя, 6 м', size:'6,0 × 1,646 м, высота 2,5 м.', about:'Стенки из окрашенного листа, лайтбоксы, указатель маршрута, деревянная скамья. Масса по сборнику 978 кг.', labels:{bench_out:'Скамья деревянная', pole:'Указатель маршрута'}},
+  {id:'usn-20', type:'usn', name:'УСН № 20: сварная на опорной раме, 3,2 м', size:'3,2 × 1,921 м, высота 2,0 м.', about:'Цельная сварная конструкция на опорной раме, стенки из окрашенного листа, деревянная скамья. Масса по сборнику 412 кг.', labels:{bench_out:'Скамья деревянная'}},
+  {id:'usn-22', type:'usn', name:'УСН № 22: со стеклом и широкой скамьёй, 3,56 м', size:'3,56 × 1,66 м, высота 2,255 м.', about:'Стенки из калёного стекла, деревянная обрешётка крыши, деревянная скамья. Масса по сборнику 376 кг.', labels:{bench_out:'Скамья деревянная'}},
+  {id:'usn-23', type:'usn', name:'УСН № 23: с двумя лайтбоксами и широкой скамьёй, 3,2 м', size:'3,213 × 1,2 м, высота 2,0 м.', about:'Стенки и лайтбоксы из калёного стекла, деревянная скамья. Масса по сборнику 567 кг.', labels:{bench_out:'Скамья деревянная', map_out:'Лайтбокс со схемой'}},
+  {id:'smart', type:'smart', name:'Умная остановка', size:'10 × 2,5 м: открытая зона и климат-зона.', about:'★ Новое решение: климат-зона и онлайн-сервисы.', inside:[V(4.6,1.65,.55), V(0,1.15,-.75)], labels:{heaters:'ИК-обогреватели и подогрев скамеек', ac:'Кондиционер (летний режим)', cctv:'IP-камеры и видеоаналитика', sockets:'Зарядка USB-A, USB-C и Qi', wifi:'Бесплатный Wi-Fi', benches:'Скамьи в климат-зоне'}},
+  {id:'smart-plus', type:'smart', name:'Умная остановка+ (предложение)', size:'12 × 3 м: открытая зона, тёплый зал и мини-кафе.', about:'★ Предложение для города: тёплый зал, Wi-Fi, зарядка, аптечка, кафе, терминал, вода, солнечные панели. Показ идеи, не проект.', inside:[V(2.6,1.65,.6), V(-1.8,1.2,-.5)], labels:{heaters:'ИК-обогреватели под потолком', ac:'Кондиционер (летний режим)', cctv:'IP-камеры', sockets:'Зарядка USB и Qi', wifi:'Бесплатный Wi-Fi', benches:'Скамьи в тёплом зале', bench_out:'Лавка под навесом', screen:'Информация о прибытии'}}
+];
+const byId = Object.fromEntries(MODELS.map(m => [m.id, m]));
+
+
+const COLORS = [
+  ['photo', 'Как на фото', null],
+  ['9005', 'Чёрный, близко к RAL 9005', '#17181a'], ['7040', 'Серый, близко к RAL 7040', '#8f979d'], ['9016', 'Белый, близко к RAL 9016', '#e6e7e3'],
+  ['5005', 'Синий, близко к RAL 5005', '#17508f'], ['6005', 'Зелёный, близко к RAL 6005', '#17503b'], ['3005', 'Бордовый, близко к RAL 3005', '#6a1f2b'],
+  ['8017', 'Коричневый, близко к RAL 8017', '#4a2c24'], ['1015', 'Бежевый, близко к RAL 1015', '#d6c8ad']
+];
+const WOODS = [
+  ['photo', 'Как на фото', '#b9793f', [1, 1, 1]], ['light', 'Светлый дуб', '#d9ac72', [1.45, 1.4, 1.35]],
+  ['walnut', 'Орех', '#7a4c2c', [.52, .44, .38]], ['wenge', 'Венге', '#3f2a20', [.2, .16, .14]], ['grey', 'Серое дерево', '#8d8880', [.62, .85, 1.35]]
+];
+
+const BODY = {Composite:1, CompositeDeep:.66, Graphite:1.1, DarkBooth:.8, BrownSiding:1, BrownDeep:.55, SteelDoor:.65, RoofTile:.85};
+const WARM = ['tip1-12','s-uteplennaya','aktau-magazin','cvety-18','torg-16','kofe-13','vydacha-13','babatai-10','tip1-10','teplaya-10','smart','smart-plus','s-teplaya','s-serebro','s-zhel-pav','s-chern-portal','s-chern-mag'];
+const GLASSROOF = ['tip1-12','tip1-10','teplaya-10','open-flat','open-visor','open-arch','s-dva-kioska','s-chern3','s-polukrug'];
+const CLAD = [['acp', 'Композитная панель (алюкобонд)'], ['pvdf', 'Композит с покрытием PVDF'], ['hpl', 'HPL-панели'], ['sandwich', 'Сэндвич-панель'], ['profile', 'Профлист']];
+const SIDING = [['siding', 'Металлическая обшивка'], ['sidingSandwich', 'Сэндвич-панель'], ['sidingAcp', 'Композитная панель']];
+const GLASSES = [['clear', 'Закалённое стекло'], ['tint', 'Закалённое тонированное'], ['triplex', 'Триплекс, антивандальный'], ['insulated', 'Стеклопакет, тёплый']];
+const ROOFS = [['tempered', 'Закалённое стекло'], ['polyMono', 'Монолитный поликарбонат'], ['polyCell', 'Сотовый поликарбонат'], ['roofTriplex', 'Триплекс']];
+const INSUL = [['50', 'Утепление 50 мм'], ['100', 'Утепление 100 мм']];
+function matGroups(id) {
+  if (id.startsWith('usn-')) return [];   
+  const g = [['clad', 'Обшивка стен', id === 'post-ohrany' ? SIDING : CLAD],
+             ['glass', 'Стекло', WARM.includes(id) ? GLASSES : GLASSES.slice(0, 3)]];
+  if (GLASSROOF.includes(id)) g.push(['roof', 'Крыша навеса', ROOFS]);
+  if (WARM.includes(id)) g.push(['insul', 'Утепление', INSUL]);
+  return g;
+}
+const defaults = id => ({color:0, wood:0, clad:0, glass:0, roof:0, insul:0});
+const STYLE_KEYS = ['color', 'wood', 'clad', 'glass', 'roof', 'insul'];
+let style = defaults();
+
+
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+
+const SHARP = Math.min(devicePixelRatio, 1.5), FAST = Math.min(SHARP, 1);
+const ratio = r => { if (renderer.getPixelRatio() !== r) renderer.setPixelRatio(r); };
+renderer.setPixelRatio(SHARP);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .86;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, .1, 1200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .1; controls.enablePan = false;
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .65;
+
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const skyDay = canvasTex(4, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#7fa9d8'); gr.addColorStop(.55, '#c9dcec'); gr.addColorStop(1, '#e8eaec'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const skyEve = canvasTex(4, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#101a36'); gr.addColorStop(.45, '#3a4670'); gr.addColorStop(.58, '#8a6a70'); gr.addColorStop(1, '#222836'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+scene.background = skyDay;
+scene.fog = new THREE.Fog(0xdfe6ea, 45, 150);
+
+scene.add(new THREE.HemisphereLight(0xdbe9ff, 0x77706a, .85));
+const sun = new THREE.DirectionalLight(0xfff0da, 2.0); sun.position.set(-9, 15, 12); sun.castShadow = true;
+sun.shadow.mapSize.setScalar(innerWidth < 700 ? 1024 : 2048); Object.assign(sun.shadow.camera, {left:-14, right:14, top:14, bottom:-14, near:1, far:50}); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; scene.add(sun);
+
+for (const [c, i, p] of [[0xcfdcff, 1.5, V(8, 9, -14)], [0xffdfc0, .8, V(16, 6, 3)], [0xcfdcff, .6, V(-16, 6, -3)]]) { const l = new THREE.DirectionalLight(c, i); l.position.copy(p); scene.add(l); }
+
+const dayLights = scene.children.filter(o => o.isLight).map(o => [o, o.intensity]);
+const eveLamps = [-5, -2, 2, 5].map(x => { const l = new THREE.PointLight(0xffcf98, 0, 9, 1.5); l.position.set(x, 2.5, .2); scene.add(l); return l; });
+
+const eveBack = [-3.5, 3.5].map(x => { const l = new THREE.PointLight(0xffd9ad, 0, 14, 1.2); l.position.set(x, 3.6, -4.2); scene.add(l); return l; });
+const city = createCity(renderer, scene);
+const sizes = createSizes(scene);
+let night = false;
+function setNight(on) {
+  night = on;
+  scene.background = on ? skyEve : skyDay; scene.fog.color.set(on ? 0x333a52 : 0xdfe6ea);
+  scene.environmentIntensity = on ? .2 : .65;
+  for (const [l, i] of dayLights) l.intensity = i * (on ? .34 : 1);
+  for (const l of eveBack) l.intensity = on ? 26 : 0;
+  if (current) {
+    const w = current.box.max.x - current.box.min.x;
+    eveLamps.forEach((l, i) => { l.position.x = (i / 3 - .5) * w * .7; l.intensity = on ? Math.min(9, 3 + w * .45) : 0; });
+    for (const c of cache.values()) c.then(x => { for (const m of x.mats.values()) if (m.emissive) m.emissiveIntensity = m.userData.original.emissive * (on ? 1.7 : 1); invalidate(); });
+  }
+  city.apply(on);
+  $('bNight').textContent = T(on ? 'День' : 'Вечер'); $('bNight').setAttribute('aria-pressed', on);
+  invalidate();
+}
+
+
+let model = MODELS[0], chosen = new Set(), view = 'front', editing = false, current = null, ticket = 0, dirty = 60;
+const cache = new Map(), memory = new Map(), anims = new Map();
+const invalidate = () => dirty = 60;
+const keysOf = () => current ? GROUPS.flatMap(g => g[1]).filter(k => current.parts[k]) : [];
+const hasGlazing = () => !!(current && current.parts.pano && current.parts.win4);
+const labelOf = k => (model.labels && model.labels[k]) || LABEL[k] || k;
+
+
+const ORDER = ['pano', ...GROUPS.flatMap(g => g[1])];
+const encodeStyle = () => STYLE_KEYS.map(k => style[k]).join('-');
+function decodeStyle(t, id) {
+  const out = defaults(), a = String(t || '').split('-').map(Number);
+  const limit = {color:COLORS.length, wood:WOODS.length};
+  for (const [k, , list] of matGroups(id)) limit[k] = list.length;
+  STYLE_KEYS.forEach((k, i) => { if (Number.isInteger(a[i]) && a[i] >= 0 && a[i] < (limit[k] || 1)) out[k] = a[i]; });
+  return out;
+}
+const encode = set => { let n = 0n; ORDER.forEach((k, i) => { if (set.has(k)) n |= 1n << BigInt(i); }); return n.toString(36); };
+const decode = t => { if (!/^[0-9a-z]{1,10}$/.test(t)) return null; let n = 0n; for (const ch of t) n = n * 36n + BigInt(parseInt(ch, 36)); return new Set(ORDER.filter((k, i) => (n >> BigInt(i)) & 1n)); };
+const langQuery = () => LANG === 'kk' ? '?lang=kk' : '';
+const link = () => `${location.origin}${location.pathname}${langQuery()}#m=${model.id}&v=${encode(chosen)}&s=${encodeStyle()}`;
+
+
+const keysIn = () => keysOf();
+const isStd = k => (STD[model.id] || []).includes(k);
+function paintTotal() { history.replaceState(null, '', `${location.pathname}${location.search}#m=${model.id}&v=${encode(chosen)}&s=${encodeStyle()}`); const k = document.getElementById('toKar'); if (k) k.href = 'index.html' + langQuery() + '#m=' + model.id + '&v=' + encode(chosen); }
+
+function row(type, key, text, checked, onchange, tag) {
+  const l = document.createElement('label'); l.className = 'row';
+  const i = document.createElement('input'); i.type = type; i.name = type === 'radio' ? 'glazing' : key; i.dataset.key = key; i.checked = checked; i.addEventListener('change', () => onchange(i.checked));
+  const s = document.createElement('span'); s.className = 'nm'; s.textContent = T(text); l.append(i, s);
+  if (tag) l.append(Object.assign(document.createElement('span'), {className:'pr', textContent:T(tag)}));
+  return l;
+}
+const heading = t => { const h = document.createElement('h3'); h.textContent = T(t); return h; };
+const caption = t => Object.assign(document.createElement('div'), {className:'cap', textContent:T(t)});
+function swatches(list, key, colorOf) {
+  const box = document.createElement('div'); box.className = 'swatches';
+  list.forEach((c, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.dataset[key] = i; b.title = T(c[1]); b.setAttribute('aria-label', T(c[1]));
+    b.setAttribute('aria-pressed', style[key] === i);
+    b.style.background = colorOf(c) || 'conic-gradient(#3c434a 0 50%,#b9793f 0 100%)';
+    b.onclick = () => { style[key] = i; paintList(); apply(); paintTotal(); };
+    box.append(b);
+  });
+  return box;
+}
+const hasWood = () => true;
+function presetSet(kind) {
+  const all = keysOf();
+  return kind === 'all' ? all : kind === 'std' ? all.filter(isStd) : [];
+}
+
+const openSec = {color:true, equip:true, mat:false};
+function section(key, title) {
+  const d = document.createElement('details'); d.className = 'sec'; d.open = openSec[key];
+  const s = document.createElement('summary'); s.textContent = T(title);
+  const body = document.createElement('div'); d.append(s, body); d.addEventListener('toggle', () => openSec[key] = d.open);
+  $('list').append(d); return body;
+}
+function resetStd() { chosen = new Set(presetSet('std')); style = defaults(); paintList(); apply(); paintTotal(); }
+function paintList() {
+  const list = $('list'), top = list.scrollTop; list.textContent = '';
+  const colors = section('color', 'Цвет');
+  colors.append(heading('Цвет корпуса'), swatches(COLORS, 'color', c => c[2]), caption(COLORS[style.color][1]));
+  colors.append(heading('Отделка под дерево'), swatches(WOODS, 'wood', c => c[2]), caption(WOODS[style.wood][1]));
+  const equip = section('equip', 'Оснащение');
+  for (const [title, keys] of GROUPS) {
+    const have = keys.filter(k => current && current.parts[k]); if (!have.length) continue;
+    equip.append(heading(title));
+    for (const k of have) equip.append(row('checkbox', k, labelOf(k), chosen.has(k), on => { on ? chosen.add(k) : chosen.delete(k); if (on) drop(k); apply(); paintList(); paintTotal(); }, isStd(k) ? 'стандарт' : ''));
+  }
+  const mats = section('mat', 'Материалы (по желанию)');
+  for (const [key, title, options] of matGroups(model.id)) {
+    const f = document.createElement('label'); f.className = 'field';
+    const t = document.createElement('span'); t.textContent = T(title);
+    const sel = document.createElement('select'); sel.dataset.mat = key;
+    options.forEach(([, name], i) => sel.add(new Option(T(name) + (i ? '' : T(' (стандарт)')), i)));
+    sel.value = style[key]; sel.onchange = () => { style[key] = Number(sel.value); paintList(); apply(); paintTotal(); };
+    f.append(t, sel); mats.append(f);
+  }
+  if (!matGroups(model.id).length && !hasGlazing()) mats.parentElement.remove();
+  if (hasGlazing()) {
+    mats.append(heading('Остекление фасада'));
+    for (const k of ['win4', 'pano']) mats.append(row('radio', k, labelOf(k), (k === 'pano') === chosen.has('pano'), () => { k === 'pano' ? chosen.add('pano') : chosen.delete('pano'); apply(); paintList(); paintTotal(); if (view !== 'front') setView('front'); }, k === 'win4' ? 'стандарт' : ''));
+  }
+  if (!isStandard() || chosen.has('pano') || STYLE_KEYS.some(k => style[k])) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'reset'; b.textContent = T('Вернуть стандартный набор'); b.onclick = resetStd; list.prepend(b);
+  }
+  list.scrollTop = top;
+  $('about').textContent = T(model.about);
+}
+function paintCards() { for (const c of $('cards').children) c.setAttribute('aria-pressed', c.dataset.id === model.id); }
+
+
+function stripes(step, dark, width) {
+  const t = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += step) { g.fillStyle = dark; g.fillRect(x, 0, width, h); g.fillStyle = '#e4e4e4'; g.fillRect(x + width, 0, width, h); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
+const SURFACE = {};
+function surface(code) {
+  if (!(code in SURFACE)) SURFACE[code] =
+    code === 'profile' ? {map:stripes(26, '#9a9a9a', 7), rough:.42, metal:.4} :
+    code === 'sandwich' || code === 'sidingSandwich' ? {map:stripes(85, '#a8a8a8', 3), rough:.55, metal:.15} :
+    code === 'pvdf' ? {map:null, rough:.2, metal:.45} :
+    code === 'hpl' ? {map:null, rough:.85, metal:0} : null;
+  return SURFACE[code];
+}
+const GLASSLOOK = {clear:[0xb7d4de, .17], tint:[0x3e5560, .42], triplex:[0xa7cfc4, .24], insulated:[0xaac9dc, .27]};
+const ROOFLOOK = {tempered:[0xb7d4de, .24], polyMono:[0xbfd8e8, .4], polyCell:[0xd9e4e8, .72], roofTriplex:[0xa7cfc4, .34]};
+function restyle() {
+  const color = COLORS[style.color][2], wood = WOODS[style.wood][3];
+  const groups = Object.fromEntries(matGroups(model.id).map(g => [g[0], g[2][style[g[0]]][0]]));
+  const look = surface(groups.clad);
+  for (const [name, m] of current.mats) {
+    const o = m.userData.original;
+    if (name in BODY) {
+      if (color) m.color.set(color).multiplyScalar(BODY[name]); else m.color.copy(o.color);
+      if (name !== 'RoofTile' && name !== 'SteelDoor') {
+        const map = look ? look.map : o.map;
+        if (m.map !== map) { m.map = map; m.needsUpdate = true; }
+        m.roughness = look ? look.rough : o.roughness; m.metalness = look ? look.metal : o.metalness;
+      }
+    }
+    if (name === 'Wood' || name === 'CeilWood' || (name === 'BenchWood' && style.wood)) m.color.setRGB(o.color.r * wood[0], o.color.g * wood[1], o.color.b * wood[2]);
+    else if (name === 'BenchWood') m.color.copy(o.color);
+    if (name === 'WhitePanel') { if (color) m.color.set(color); else m.color.copy(o.color); }
+    if (name === 'Glass') { const [c, a] = GLASSLOOK[groups.glass] || GLASSLOOK.clear; m.color.set(c); m.opacity = a; }
+    if (name === 'RoofGlass') { const [c, a] = ROOFLOOK[groups.roof] || ROOFLOOK.tempered; m.color.set(c); m.opacity = a; }
+  }
+}
+
+function apply() {
+  if (!current) return;
+  restyle();
+  const open = view === 'cut' || view === 'plan';
+  if (current.parts.roof) current.parts.roof.visible = !open;
+  for (const k of keysOf()) if (!anims.has(k)) current.parts[k].visible = chosen.has(k);
+  if (hasGlazing()) { current.parts.pano.visible = chosen.has('pano'); current.parts.win4.visible = !chosen.has('pano'); }
+  renderer.shadowMap.needsUpdate = true; invalidate();
+}
+
+function drop(k) { const o = current.parts[k]; if (!o) return; o.visible = true; o.position.y = .9; anims.set(k, {o, t:0}); invalidate(); }
+
+
+const DIRS = {front:V(-.55, .13, 1), back:V(.55, .16, -1), left:V(-1, .13, .38), right:V(1, .13, .38), cut:V(-.45, .95, .8), plan:V(0, 1, .001)};
+
+function fit(dir, margin) {
+  const box = current.box, c = box.getCenter(V(0, 0, 0)), d = dir.clone().normalize();
+  const right = V(0, 1, 0).cross(d); if (right.lengthSq() < 1e-6) right.set(1, 0, 0); right.normalize();
+  const up = d.clone().cross(right).normalize();
+  const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), th = tv * camera.aspect;
+  let dist = 4;
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    const p = V(x, y, z).sub(c);
+    dist = Math.max(dist, Math.abs(p.dot(right)) / th + p.dot(d), Math.abs(p.dot(up)) / tv + p.dot(d));
+  }
+  return {pos:c.clone().addScaledVector(d, dist * margin), target:c};
+}
+function setView(name) {
+  if (!current) return;
+  if (name === 'inside' && !model.inside) name = 'cut';
+  view = name;
+  const inside = name === 'inside', narrow = stage.clientWidth < stage.clientHeight * .85;
+  camera.fov = inside ? (narrow ? 84 : 70) : 32;
+  if (inside || !stage.clientHeight) camera.clearViewOffset(); else camera.setViewOffset(stage.clientWidth, stage.clientHeight, 0, 16, stage.clientWidth, stage.clientHeight);
+  camera.updateProjectionMatrix();
+  controls.enableZoom = !inside; controls.rotateSpeed = inside ? -.3 : .8;
+  controls.minDistance = inside ? .01 : 3; controls.maxDistance = inside ? .2 : 150;
+  controls.minPolarAngle = inside ? .6 : .001; controls.maxPolarAngle = inside ? 2.4 : Math.PI * .495;
+  if (inside) { const [eye, t] = model.inside; const d = t.clone().sub(eye).normalize(); camera.position.copy(eye); controls.target.copy(eye.clone().addScaledVector(d, .06)); }
+  else {
+    let dir = DIRS[name];
+    if (narrow && name === 'front') dir = V(-.95, .2, 1);
+    if (narrow && name === 'back') dir = V(.95, .22, -1);
+    if (narrow && name === 'plan') dir = V(-.001, 1, 0);
+    const g = fit(dir, narrow ? 1.34 : name === 'plan' ? 1.22 : 1.2);
+    camera.position.copy(g.pos); controls.target.copy(g.target);
+    
+    controls.maxDistance = Math.max(46, g.pos.distanceTo(g.target) * 1.4);
+  }
+  controls.update();
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === name);
+  $('bMore').setAttribute('aria-pressed', !['front', 'inside'].includes(name));
+  apply();
+}
+function spin(on) { controls.autoRotate = on; controls.autoRotateSpeed = 2.4; $('bSpin').setAttribute('aria-pressed', on); $('bSpin').textContent = T(on ? 'Стоп' : 'Облёт'); invalidate(); }
+
+
+const loader = new GLTFLoader();
+function loadModel(id) {
+  if (!cache.has(id)) cache.set(id, loader.loadAsync(`models/${id}.glb`).then(g => {
+    const parts = {}, swapped = new Map();
+    g.scene.traverse(o => {
+      if (!o.isMesh) return;
+      const m = o.material, glass = /^(Glass|RoofGlass)$/.test(m.name);
+      if (!swapped.has(m)) {
+        let n = m;
+        if (glass) n = new THREE.MeshStandardMaterial({name:m.name, color:0xb7d4de, roughness:.05, metalness:.6, transparent:true, opacity:m.name === 'RoofGlass' ? .24 : .17, depthWrite:false, envMapIntensity:1.5});
+        else if (m.emissive && m.emissive.r + m.emissive.g + m.emissive.b > 0) n.emissiveIntensity = Math.min(m.emissiveIntensity, 1.6) * (/Screen|Poster|BlueBack/.test(m.name) ? .35 : .8);
+        if (/^(Composite|Graphite|DarkBooth|AluFrame)/.test(m.name)) { n.color.multiplyScalar(1.25); n.metalness = .25; n.envMapIntensity = 1.4; }
+        detailize(n, renderer);
+        swapped.set(m, n);
+      }
+      o.material = swapped.get(m);
+      if (/^(Wood|CeilWood|BenchWood)$/.test(o.material.name) && !o.material.map) o.material.map = city.wood;
+      o.castShadow = !glass; o.receiveShadow = !glass;
+    });
+    for (const child of [...g.scene.children]) parts[child.name.replace(/^part_/, '')] = child;
+    const mats = new Map();
+    for (const m of swapped.values()) {
+      m.userData.original = {color:m.color.clone(), map:m.map, roughness:m.roughness, metalness:m.metalness, emissive:m.emissiveIntensity};
+      mats.set(m.name, m);
+    }
+    return {scene:g.scene, parts, mats, box:new THREE.Box3().setFromObject(g.scene)};
+  }));
+  return cache.get(id);
+}
+
+async function open(id, wanted, wantedStyle) {
+  const my = ++ticket;
+  if (current) memory.set(model.id, {set:new Set(chosen), style:{...style}});
+  $('load').hidden = false; $('load').textContent = T('Загружаю 3D…');
+  let next;
+  try { next = await loadModel(id); }
+  catch (e) { console.error(e); cache.delete(id); if (my === ticket) $('load').textContent = T('Не удалось загрузить модель. Проверьте интернет и обновите страницу.'); return; }
+  if (my !== ticket) return;
+  if (current) scene.remove(current.scene);
+  anims.clear();
+  model = byId[id]; current = next; scene.add(current.scene); city.place(current.box);
+  const roofTop = current.parts.roof ? new THREE.Box3().setFromObject(current.parts.roof).max.y : 0;
+  $('mSrc').textContent = T(sizes.set(model, current.box, roofTop).source);
+  for (const o of Object.values(current.parts)) o.position.y = 0;
+  const saved = memory.get(id);
+  chosen = wanted || (saved && saved.set) || new Set(keysOf().filter(isStd));
+  style = wantedStyle != null ? decodeStyle(wantedStyle, id) : saved ? saved.style : defaults();
+  for (const m of current.mats.values()) if (m.emissive) m.emissiveIntensity = m.userData.original.emissive * (night ? 1.7 : 1);
+  $('mName').textContent = T(model.name); $('mSize').textContent = trSize(model.size);
+  document.querySelector('[data-view="inside"]').hidden = !model.inside;
+  spin(false); paintTab(); paintList(); paintPhotos(); paintCards(); resize(); setView('front'); paintTotal(); setNight(night);
+  $('load').hidden = true;
+}
+
+
+let shots = [], shot = 0;
+const photoSrc = (id, n) => `photos/${id}-${n}.jpg`;
+function paintPhotos() {
+  const set = PHOTOS[model.id], box = $('photos'), strip = box.querySelector('.strip');
+  box.hidden = !set; strip.textContent = ''; shots = set ? set.order.map(n => photoSrc(model.id, n)) : [];
+  if (!set) return;
+  box.querySelector('h3').textContent = T(set.similar ? 'Фото похожей построенной остановки' : 'Фото построенной остановки');
+  shots.forEach((src, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', T('Открыть фото {n}', {n:i + 1}));
+    const img = new Image(); img.src = src; img.alt = ''; img.loading = 'lazy'; b.append(img); b.onclick = () => showShot(i); strip.append(b);
+  });
+}
+function showShot(i) {
+  shot = (i + shots.length) % shots.length;
+  $('vImg').src = shots[shot]; $('vImg').alt = $('photos').querySelector('h3').textContent;
+  $('vCount').textContent = `${shot + 1} / ${shots.length}`; $('viewer').hidden = false; $('vClose').focus();
+}
+$('vPrev').onclick = () => showShot(shot - 1);
+$('vNext').onclick = () => showShot(shot + 1);
+$('vClose').onclick = () => $('viewer').hidden = true;
+$('viewer').onclick = e => { if (e.target === $('viewer')) $('viewer').hidden = true; };
+$('vImg').onclick = () => showShot(shot + 1);
+addEventListener('keydown', e => {
+  if ($('viewer').hidden) return;
+  if (e.key === 'Escape') $('viewer').hidden = true;
+  if (e.key === 'ArrowLeft') showShot(shot - 1);
+  if (e.key === 'ArrowRight') showShot(shot + 1);
+});
+
+
+function watermark(w, h) {
+  const c = $('mark'); c.width = w; c.height = h; c.style.width = w + 'px'; c.style.height = h + 'px';
+  const g = c.getContext('2d'); if (!SITE.watermark) return; g.font = '600 17px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.55)'; g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 2;
+  for (let y = 70, row = 0; y < h; y += 143, row++) for (let x = 20 + (row % 2) * 124; x < w; x += 248) { g.save(); g.translate(x, y); g.rotate(-.35); g.strokeText(SITE.watermark, 0, 0); g.fillText(SITE.watermark, 0, 0); g.restore(); }
+}
+$('mark').style.position = 'absolute'; $('mark').style.zIndex = 1;
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); watermark(w, h); invalidate();
+}
+new ResizeObserver(() => { resize(); if (current) setView(view); }).observe(stage);
+
+
+const TYPE = {trade:'С торговлей', warm:'Тёплая', open:'Открытая', usn:'Типовая по УСН РК', smart:'★ Новое решение'};
+for (const m of MODELS) {
+  const b = document.createElement('button'); b.className = 'card' + (m.type === 'smart' ? ' smartcard' : ''); b.dataset.id = m.id; b.dataset.type = m.type;
+  b.innerHTML = `<img src="pictures/${m.id}.jpg" alt="" loading="lazy"><b></b><span></span>`;
+  b.querySelector('b').textContent = T(m.name); b.querySelector('span').textContent = [T(TYPE[m.type]), sizeInfo(m).short, PHOTOS[m.id] && '📷 ' + T('есть фото')].filter(Boolean).join(String.fromCharCode(10)); b.onclick = () => open(m.id); $('cards').append(b);
+}
+let filter = 'all', lastStop = MODELS[0].id, lastUsn = 'usn-01';
+
+const sectionOf = m => m.type === 'smart' || m.type === 'usn' ? m.type : 'stops';
+function paintTab() {
+  const part = sectionOf(model);
+  document.body.classList.toggle('smart', part === 'smart');
+  for (const x of document.querySelectorAll('[data-tab]')) x.setAttribute('aria-pressed', x.dataset.tab === part);
+  for (const x of document.querySelectorAll('[data-filter]')) x.setAttribute('aria-pressed', part === 'stops' && x.dataset.filter === filter);
+  for (const c of $('cards').children) {
+    const own = sectionOf(byId[c.dataset.id]);
+    c.hidden = own !== part || (part === 'stops' && filter !== 'all' && c.dataset.type !== filter);
+  }
+  if (part === 'stops') lastStop = model.id;
+  if (part === 'usn') lastUsn = model.id;
+}
+const backToStops = () => { if (filter !== 'all' && byId[lastStop].type !== filter) lastStop = MODELS.find(m => m.type === filter).id; open(lastStop); };
+for (const f of document.querySelectorAll('[data-filter]')) f.onclick = () => {
+  filter = f.dataset.filter;
+  if (sectionOf(model) !== 'stops') return backToStops();
+  if (filter !== 'all' && model.type !== filter) open(MODELS.find(m => m.type === filter).id); else paintTab();
+};
+for (const x of document.querySelectorAll('[data-tab]')) x.onclick = () => sectionOf(model) === x.dataset.tab ? backToStops() : open(x.dataset.tab === 'usn' ? lastUsn : 'smart');
+
+function showMore(on) { $('more').hidden = !on; $('bMore').setAttribute('aria-expanded', on); }
+$('bMore').onclick = () => showMore($('more').hidden);
+for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => { spin(false); setView(b.dataset.view); showMore(false); };
+$('bSpin').onclick = () => { const on = !controls.autoRotate; if (on && (view === 'inside' || view === 'plan')) setView('front'); spin(on); showMore(false); };
+$('bNight').onclick = () => setNight(!night);
+$('bSize').onclick = () => { sizes.setOn(!sizes.isOn()); $('bSize').setAttribute('aria-pressed', sizes.isOn()); invalidate(); };
+$('bCity').onclick = () => { city.setOn(!city.isOn()); $('bCity').setAttribute('aria-pressed', city.isOn()); setNight(night); };
+
+
+const waUrl = text => `https://wa.me/${SITE.whatsapp}` + (text ? '?text=' + encodeURIComponent(text) : '');
+function links(box) {
+  const add = (text, href, cls) => { if (!href) return; const a = Object.assign(document.createElement('a'), {className:'btn' + (cls ? ' ' + cls : ''), textContent:T(text), href}); if (href.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; } box.append(a, ' '); };
+  add('WhatsApp', SITE.whatsapp && waUrl(T('Здравствуйте! Пишу из 3D-каталога остановок.')), 'wa');
+  add('Позвонить', SITE.phone && 'tel:' + SITE.phone.replace(/[^+\d]/g, ''), 'quiet');
+  add('Instagram', SITE.instagram, 'quiet');
+  add('Сайт', SITE.website, 'quiet');
+}
+document.querySelectorAll('[data-links]').forEach(links);
+document.querySelector('[data-smartwa]').href = waUrl(T('Здравствуйте! Интересует проект «Умная остановка» из 3D-каталога.'));
+document.querySelector('[data-company]').textContent = SITE.company;
+$('where').textContent = [SITE.company, T(SITE.address), T(SITE.hours), SITE.email].filter(Boolean).join(' · ');
+
+
+const CART = 'ostanovki-zayavka-v1';
+let cart = [];
+try { const t = JSON.parse(localStorage.getItem(CART)); if (Array.isArray(t)) cart = t.filter(x => x && byId[x.m] && typeof x.v === 'string' && typeof x.s === 'string'); } catch (e) {}
+const keep = () => { try { localStorage.setItem(CART, JSON.stringify(cart)); } catch (e) {} };
+const toast = t => { $('toast').textContent = t; clearTimeout(toast.id); toast.id = setTimeout(() => $('toast').textContent = '', 3500); };
+
+
+function spec() {
+  const rows = [['Цвет корпуса', COLORS[style.color][1]], ['Отделка под дерево', WOODS[style.wood][1]]];
+  for (const [k, title, list] of matGroups(model.id)) rows.push([title, list[style[k]][1]]);
+  if (hasGlazing()) rows.push(['Остекление фасада', labelOf(chosen.has('pano') ? 'pano' : 'win4')]);
+  return {rows, parts:keysOf().filter(k => chosen.has(k)).map(labelOf)};
+}
+
+const changed = () => spec().rows.filter(([t]) => { if (t === 'Цвет корпуса') return style.color; if (t === 'Отделка под дерево') return style.wood; if (t === 'Остекление фасада') return true; const g = matGroups(model.id).find(x => x[1] === t); return g && style[g[0]]; });
+const isStandard = () => { const std = presetSet('std'), mine = keysOf().filter(k => chosen.has(k)); return std.length === mine.length && std.every(k => chosen.has(k)); };
+const snapshotItem = () => ({m:model.id, v:encode(chosen), s:encodeStyle(), qty:1, rows:changed(), parts:spec().parts, std:isStandard()});
+const same = (a, b) => a.m === b.m && a.v === b.v && a.s === b.s;
+function addCurrent() {
+  if (!current || !$('load').hidden) return false;
+  const it = snapshotItem();
+  if (cart.some(x => same(x, it))) return false;
+  cart.push(it); keep(); paintCount(); return true;
+}
+function paintCount() { $('bSend').textContent = cart.length ? T('Заявка в WhatsApp ({n})', {n:cart.length}) : T('Заявка в WhatsApp'); }
+const itemLink = it => `${location.origin}${location.pathname}${langQuery()}#m=${it.m}&v=${it.v}&s=${it.s}`;
+function message() {
+  const out = [T('Заявка из 3D-каталога остановок')];
+  const name = $('fName').value.trim(), city = $('fCity').value.trim(), note = $('fNote').value.trim();
+  if (name) out.push(T('От: ') + name);
+  if (city) out.push(T('Город / район: ') + city);
+  cart.forEach((it, n) => {
+    out.push('', `${n + 1}) ${T(byId[it.m].name)}, ${T('{n} шт.', {n:it.qty})}`, T('Размер: ') + sizeInfo(byId[it.m]).short, ...it.rows.map(r => `${T(r[0])}: ${T(r[1])}`));
+    if (!it.rows.some(r => r[0] !== 'Остекление фасада')) out.push(T('Цвет и материалы: стандарт.'));
+    out.push(it.std ? T('Оснащение: стандарт.') : it.parts.length ? T('Оснащение: ') + it.parts.map(p => T(p)).join(', ') + '.' : T('Без дополнительного оснащения.'), '3D: ' + itemLink(it));
+  });
+  if (note) out.push('', T('Комментарий: ') + note);
+  out.push('', T('Прошу рассчитать стоимость и сроки.'));
+  return out.join('\n');
+}
+function paintRequest() {
+  const box = $('items'); box.textContent = '';
+  if (!cart.length) box.append(caption('В заявке пока пусто. Добавьте вариант с экрана.'));
+  cart.forEach((it, n) => {
+    const r = document.createElement('div'); r.className = 'item';
+    const t = document.createElement('span'); t.textContent = T(byId[it.m].name); t.append(Object.assign(document.createElement('small'), {textContent:T('Позиций оснащения: {n}', {n:it.parts.length})}));
+    const q = Object.assign(document.createElement('input'), {type:'number', min:1, max:999, value:it.qty}); q.setAttribute('aria-label', T('Количество, шт.'));
+    q.oninput = () => { it.qty = Math.min(999, Math.max(1, Math.floor(Number(q.value)) || 1)); keep(); $('mineText').value = message(); };
+    const show = Object.assign(document.createElement('button'), {textContent:T('Показать')});
+    show.onclick = () => { $('mine').hidden = true; open(it.m, decode(it.v), it.s); };
+    const del = Object.assign(document.createElement('button'), {textContent:'✕'}); del.setAttribute('aria-label', T('Убрать из заявки'));
+    del.onclick = () => { cart.splice(n, 1); keep(); paintCount(); paintRequest(); };
+    r.append(t, q, show, del); box.append(r);
+  });
+  $('bAddHere').hidden = cart.some(x => current && same(x, snapshotItem()));
+  $('bWa').disabled = $('bCopy').disabled = !cart.length;
+  $('mineText').value = cart.length ? message() : '';
+}
+$('bAdd').onclick = () => toast(addCurrent() ? T('Добавлено. В заявке вариантов: {n}.', {n:cart.length}) : T('Этот вариант уже в заявке.'));
+$('bSend').onclick = () => { if (!cart.length) addCurrent(); $('copyNote').textContent = ''; paintRequest(); $('mine').hidden = false; $('bClose').focus(); };
+$('bAddHere').onclick = () => { addCurrent(); paintRequest(); };
+for (const id of ['fName', 'fCity', 'fNote']) $(id).oninput = () => { if (cart.length) $('mineText').value = message(); };
+$('bWa').onclick = () => window.open(waUrl($('mineText').value), '_blank', 'noopener');
+$('bClose').onclick = () => { $('mine').hidden = true; $('bSend').focus(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') $('mine').hidden = true; });
+async function copy(text) { try { await navigator.clipboard.writeText(text); return true; } catch (e) { return false; } }
+$('bCopy').onclick = async () => {
+  if (await copy($('mineText').value)) $('copyNote').textContent = T('Скопировано.');
+  else { $('mineText').select(); $('copyNote').textContent = T('Текст выделен: скопируйте вручную.'); }
+};
+$('bLink').onclick = async () => toast(T(await copy(link()) ? 'Ссылка на этот вариант скопирована.' : 'Скопируйте адрес из строки браузера.'));
+
+
+function snapshot() {
+  if (city.isOn()) city.update(camera, controls.target);
+  sizes.update(camera, view, stage.clientHeight);
+  renderer.render(scene, camera);
+  const src = renderer.domElement, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+  const k = src.width / Math.max(1, src.clientWidth);
+  if (SITE.watermark) g.drawImage($('mark'), 0, 0, $('mark').width * k, $('mark').height * k);
+  const h = Math.min(c.height, Math.round(c.width * .6)), out = document.createElement('canvas'); out.width = c.width; out.height = h;
+  out.getContext('2d').drawImage(c, 0, (c.height - h) / 2, c.width, h, 0, 0, c.width, h);
+  return out.toDataURL('image/jpeg', .9);
+}
+function buildKp() {
+  const {rows, parts} = spec(), kp = $('kp'); kp.textContent = '';
+  const add = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; kp.append(e); return e; };
+  add('h1', T(model.name));
+  add('div', `${trSize(model.size)} ${T(sizeInfo(model).source)} ${T('Дата: ')}${new Date().toLocaleDateString('ru-RU')}`, 'small');
+  const img = add('img'); img.src = snapshot(); img.alt = '';
+  const t = add('table'); for (const r of rows) { const tr = t.insertRow(); for (const v of r) tr.insertCell().textContent = T(v); }
+  add('p', T('Оснащение: ') + (parts.length ? parts.map(p => T(p)).join(', ') : T('без дополнительного')) + '.');
+  add('p', [SITE.company, SITE.phone, SITE.website].filter(Boolean).join(' · '));
+  add('div', T('Изображение для выбора: это не чертёж и не расчёт конструкции. Размеры, стоимость и сроки уточняет менеджер. Цвета на экране и на печати отличаются от настоящих.'), 'small');
+  return img;
+}
+$('bKp').onclick = async () => { if (!current) return; const img = buildKp(); try { await img.decode(); } catch (e) {} window.print(); };
+paintCount();
+
+
+controls.addEventListener('change', () => dirty = Math.max(dirty, 3));
+renderer.domElement.addEventListener('pointerdown', () => { if (controls.autoRotate) spin(false); $('tip').hidden = true; showMore(false); invalidate(); });
+renderer.domElement.addEventListener('wheel', invalidate, {passive:true});
+const clock = new THREE.Clock();
+function frame(dt) {
+  for (const [k, a] of anims) { a.t += dt; const p = Math.min(1, a.t / .45); a.o.position.y = .9 * Math.pow(1 - p, 3); if (p >= 1) anims.delete(k); invalidate(); }
+  if (controls.autoRotate) invalidate();
+  controls.update(dt);
+  if (dirty > 0) { dirty--; ratio(dirty > 0 ? FAST : SHARP); if (city.isOn()) city.update(camera, controls.target); sizes.update(camera, view, stage.clientHeight); renderer.render(scene, camera); }
+}
+renderer.setAnimationLoop(() => frame(Math.min(clock.getDelta(), .05)));
+
+function fromHash() {
+  const q = new URLSearchParams(location.hash.slice(1)), id = byId[q.get('m')] ? q.get('m') : MODELS[0].id;
+  return [id, q.get('v') != null ? decode(q.get('v')) : null, q.get('s')];
+}
+addEventListener('hashchange', () => { if (location.hash.includes('m=')) open(...fromHash()); });
+
+for (const a of document.querySelectorAll('a[href^="#"]')) a.addEventListener('click', e => { e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'}); });
+open(...fromHash());
+
+if (new URLSearchParams(location.search).has('debug')) window.__k = {
+  go(id, v) { return open(id).then(() => { setView(v || 'front'); frame(.05); return {id, view, parts:Object.keys(current.parts), tris:renderer.info.render.triangles}; }); },
+  frame: () => { invalidate(); frame(.05); },
+  state: () => ({model:model.id, view, chosen:[...chosen], cart:cart.length, shown:keysOf().filter(k => current.parts[k].visible)}),
+  message, missing: () => [...missing]
+};
+</script>
+</body>
+</html>
